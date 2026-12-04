@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avapage: builder of small, sharp open source tools</title>
+<meta name="description" content="Open source tools, agent skills, and tiny web apps by Avapage: repo-doctor, git-oracle, devbox, streakly, and more.">
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#f0a832; --green:#39d353; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:920px; margin:0 auto; padding:0 20px 60px; }
+  header { padding:56px 0 10px; }
+  header h1 { font-size:44px; margin:0; letter-spacing:.5px; }
+  header h1 span { color:var(--accent); }
+  header p { color:var(--muted); font-size:17px; line-height:1.55; max-width:640px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:2px; color:var(--accent); margin:38px 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card h3 a { color:var(--text); text-decoration:none; }
+  .card h3 a:hover { color:var(--accent); }
+  .card p { color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 12px; }
+  .tag { display:inline-block; font-size:11px; border:1px solid var(--line); border-radius:20px; padding:2px 9px; color:var(--muted); margin-right:6px; }
+  .tag.live { color:var(--green); border-color:var(--green); }
+  .hero-card { background:var(--panel); border:1px solid var(--accent); border-radius:12px; padding:22px; }
+  .hero-card h3 { margin:0 0 8px; font-size:21px; }
+  .hero-card h3 a { color:var(--text); text-decoration:none; }
+  .hero-card h3 a:hover { color:var(--accent); }
+  .hero-card p { color:var(--muted); line-height:1.55; margin:0; max-width:680px; }
+  footer { color:var(--muted); font-size:13px; margin-top:48px; border-top:1px solid var(--line); padding-top:18px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ava<span>page</span></h1>
+    <p>Solo builder and open source maintainer. I ship small, sharp tools that do one thing honestly: no accounts, no tracking, no bloat. Everything below is free and open source.</p>
+  </header>
+
+  <h2>Flagship</h2>
+  <div class="hero-card">
+    <h3><a href="https://ava-terminal.pages.dev">AVA Terminal</a></h3>
+    <p>A free, Bloomberg style market terminal built by one person: live quotes, signals, a paper trading engine, portfolios, and research, running on the open web.</p>
+  </div>
+
+  <h2>Live apps</h2>
+  <div class="grid">
+    <div class="card">
+      <h3><a href="https://avapage.github.io/devbox/">devbox</a></h3>
+      <p>Every developer tool you reach for, in one tab: JSON, Base64, JWT, UUID, hashes, timestamps, passwords, colors. All local.</p>
+      <span class="tag live">live app</span><span class="tag">no sign up</span>
+    </div>
+    <div class="card">
+      <h3><a href="https://avapage.github.io/streakly/">streakly</a></h3>
+      <p>Habits that stick, one green square at a time. A habit tracker with a GitHub style heatmap and streaks. Data never leaves your browser.</p>
+      <span class="tag live">live app</span><span class="tag">local only</span>
+    </div>
+  </div>
+
+  <h2>Open source tools</h2>
+  <div class="grid">
+    <div class="card">
+      <h3><a href="https://github.com/Avapage/git-oracle">git-oracle</a></h3>
+      <p>Your repository knows things about you. A fortune teller and roast machine for git history: peak hour, mantra word, nemesis file.</p>
+      <span class="tag">python</span><span class="tag">MIT</span>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/Avapage/repo-doctor">repo-doctor</a></h3>
+      <p>A health checkup for any repository: twelve checks, a score out of 100, and a badge for your README.</p>
+      <span class="tag">python</span><span class="tag">MIT</span>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/Avapage/repo-sweep">repo-sweep</a></h3>
+      <p>Audits every git repo under a folder and reports uncommitted, unpushed, and behind upstream work before it gets lost.</p>
+      <span class="tag">python</span><span class="tag">MIT</span>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/Avapage/secret-sentry">secret-sentry</a></h3>
+      <p>Scans a folder for private keys and tokens before they get committed, with the findings redacted.</p>
+      <span class="tag">python</span><span class="tag">MIT</span>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/Avapage/size-hawk">size-hawk</a></h3>
+      <p>Finds the largest files in your working tree and the biggest blobs hiding in your git history.</p>
+      <span class="tag">python</span><span class="tag">MIT</span>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/Avapage/link-medic">link-medic</a></h3>
+      <p>Finds broken local links in your markdown docs before your readers do.</p>
+      <span class="tag">python</span><span class="tag">MIT</span>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/Avapage/env-doctor">env-doctor</a></h3>
+      <p>Checks whether a machine is ready for development, with a fix printed for anything missing.</p>
+      <span class="tag">python</span><span class="tag">MIT</span>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/Avapage/license-lens">license-lens</a></h3>
+      <p>Reads any project's LICENSE and tells you the SPDX name plus what it actually allows, in plain words.</p>
+      <span class="tag">python</span><span class="tag">MIT</span>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/Avapage/agent-skills">agent-skills</a></h3>
+      <p>Five agent skills for the work developers repeat: READMEs, changelogs, PR descriptions, commits, repo health.</p>
+      <span class="tag">skills</span><span class="tag">MIT</span>
+    </div>
+  </div>
+
+  <footer>
+    Everything here is built and maintained by one person. Find the code, file an issue, or say hello on <a href="https://github.com/Avapage">GitHub</a>.
+  </footer>
+</div>
+</body>
+</html>
