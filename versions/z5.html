@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Avapage Gazette: Market Terminals, Autonomous Agents, Onchain Systems</title>
+<meta name="description" content="An 1890s broadsheet profile of Avapage, a law student in Surabaya who builds AVA Terminal, autonomous agents, and onchain systems on BNB Smart Chain. 220+ research documents, 80+ competition entries, 98 public repositories.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EADFC2;
+    --paper-hi:#F2E8CC;
+    --paper-deep:#DFCFA6;
+    --ink:#2B2118;
+    --ink-soft:#4A3A28;
+    --muted:#7A6748;
+    --rule:#2B2118;
+    --rule-soft:#B4A078;
+    --accent:#7A2E1D;
+    --display:"Playfair Display",Georgia,"Times New Roman",serif;
+    --fell:"IM Fell English",Georgia,"Times New Roman",serif;
+    --fellsc:"IM Fell English SC","IM Fell English",Georgia,serif;
+    --body:Georgia,"Times New Roman",Times,serif;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; color:var(--ink); font-family:var(--body); font-size:16.5px; line-height:1.6;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(ellipse at 18% 8%, rgba(122,90,40,.14), transparent 55%),
+      radial-gradient(ellipse at 85% 92%, rgba(122,90,40,.16), transparent 50%),
+      radial-gradient(ellipse at 60% 45%, rgba(255,250,230,.35), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.26 0 0 0 0 0.12 0 0 0 0.10 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-font-smoothing:antialiased;
+  }
+  a{ color:var(--ink); text-decoration:none; border-bottom:1px solid var(--accent); }
+  a:hover{ color:var(--accent); }
+  ::selection{ background:var(--accent); color:var(--paper-hi); }
+  .page{
+    max-width:1120px; margin:26px auto 40px; padding:34px 40px 30px;
+    background:linear-gradient(180deg, rgba(255,251,235,.35), rgba(255,251,235,0) 220px), var(--paper-hi);
+    border:1px solid var(--rule-soft);
+    outline:3px double var(--rule);
+    outline-offset:-11px;
+    box-shadow:0 10px 44px rgba(43,33,24,.35);
+  }
+  @media (max-width:640px){ .page{ padding:24px 18px; margin:10px; } }
+  section{ scroll-margin-top:24px; }
+
+  /* ---------- press reveal ---------- */
+  @keyframes pressIn{
+    from{ opacity:0; filter:blur(3px) sepia(.4); transform:translateY(10px); }
+    to{ opacity:1; filter:blur(0) sepia(0); transform:translateY(0); }
+  }
+  .press{ animation:pressIn 1.15s ease-out both; }
+  .press.d1{ animation-delay:.10s } .press.d2{ animation-delay:.26s }
+  .press.d3{ animation-delay:.42s } .press.d4{ animation-delay:.58s }
+  @media (prefers-reduced-motion: reduce){
+    .press{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+
+  .orn{ text-align:center; color:var(--accent); letter-spacing:14px; font-size:15px; margin:10px 0; }
+  .rule-heavy{ border-top:4px solid var(--rule); }
+  .rule-double{ border-top:3px double var(--rule); height:0; }
+
+  /* ---------- dateline strip ---------- */
+  .dateline{
+    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    font-family:var(--fellsc); font-size:14.5px; letter-spacing:1px;
+    border-top:2px solid var(--rule); border-bottom:1px solid var(--rule);
+    padding:7px 2px 6px;
+  }
+  .dateline .mid{ color:var(--accent); }
+
+  /* ---------- masthead ---------- */
+  .masthead{ text-align:center; padding:20px 0 4px; }
+  .masthead .over{ font-family:var(--fell); font-style:italic; font-size:16.5px; color:var(--ink-soft); margin:0 0 2px; }
+  .masthead h1{
+    font-family:var(--display); font-weight:900; text-transform:uppercase;
+    font-size:clamp(40px,8.6vw,96px); line-height:.98; letter-spacing:1px; margin:2px 0 4px;
+  }
+  .masthead .est{
+    font-family:var(--fellsc); font-size:15.5px; letter-spacing:2px; margin:0;
+  }
+  .masthead .est b{ color:var(--accent); font-weight:400; }
+  .masthead .deck{
+    font-family:var(--fell); font-style:italic; font-size:clamp(16px,2.2vw,20px);
+    color:var(--ink-soft); max-width:660px; margin:10px auto 0;
+  }
+  .colophon{
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    border-top:1px solid var(--rule); border-bottom:3px double var(--rule);
+    margin-top:16px; padding:7px 2px 8px;
+    font-family:var(--fellsc); font-size:14px; letter-spacing:.6px; color:var(--ink-soft);
+  }
+  .colophon b{ color:var(--ink); font-weight:400; }
+
+  /* ---------- front grid: weather + contents ---------- */
+  .front-grid{ display:grid; grid-template-columns:262px 1fr; gap:30px; padding:22px 0 4px; }
+  @media (max-width:760px){ .front-grid{ grid-template-columns:1fr; } }
+  .weather{
+    border:2px solid var(--rule); outline:1px solid var(--rule); outline-offset:3px;
+    padding:12px 14px 10px; text-align:center; background:rgba(255,250,232,.4);
+    align-self:start;
+  }
+  .weather h2{ font-family:var(--fellsc); font-weight:400; font-size:17px; margin:0 0 6px; letter-spacing:1px; }
+  .weather .big{ font-family:var(--fell); font-size:21px; margin:0; }
+  .weather p{ margin:5px 0 0; font-size:14px; color:var(--ink-soft); font-style:italic; font-family:var(--fell); }
+  .weather .bar{ border-top:1px solid var(--rule-soft); margin-top:9px; padding-top:7px; font-size:13.5px; font-family:var(--fell); }
+  .contents h2{
+    font-family:var(--fellsc); font-weight:400; font-size:19px; letter-spacing:1px; margin:2px 0 8px;
+    border-bottom:1px solid var(--rule); padding-bottom:6px;
+  }
+  .contents ol{ list-style:none; margin:0; padding:0; }
+  .contents li{
+    display:flex; align-items:baseline; gap:9px; padding:5.5px 0;
+    border-bottom:1px dotted var(--rule-soft); font-family:var(--fell); font-size:16.5px;
+  }
+  .contents li:last-child{ border-bottom:none; }
+  .contents .no{ color:var(--accent); min-width:30px; }
+  .contents a{ border-bottom:none; }
+  .contents .dots{ flex:1; border-bottom:2px dotted var(--muted); transform:translateY(-4px); opacity:.6; }
+  .contents .pg{ font-family:var(--fellsc); font-size:13.5px; color:var(--muted); white-space:nowrap; }
+
+  /* ---------- headlines & columns ---------- */
+  .kicker{
+    font-family:var(--fellsc); font-size:15.5px; letter-spacing:2.5px; color:var(--accent);
+    text-align:center; margin:0 0 6px;
+  }
+  .lead{ padding-top:26px; }
+  .lead h2, .chapter h3{
+    font-family:var(--display); font-weight:900; text-align:center;
+    line-height:1.05; margin:0 auto 10px; letter-spacing:.2px;
+  }
+  .lead h2{ font-size:clamp(34px,5.6vw,58px); max-width:820px; }
+  .lead h2 em{ font-style:italic; font-weight:700; }
+  .standfirst{
+    font-family:var(--fell); font-style:italic; text-align:center; color:var(--ink-soft);
+    font-size:18.5px; max-width:640px; margin:0 auto 16px;
+  }
+  .byline{
+    display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+    padding:6px 2px; margin:0 0 20px;
+    font-family:var(--fellsc); font-size:14px; letter-spacing:.8px; color:var(--ink-soft);
+  }
+  .byline b{ color:var(--ink); font-weight:400; }
+  .columns{ columns:3; column-gap:34px; column-rule:1px solid var(--rule-soft); }
+  .columns p{ margin:0 0 14px; text-align:justify; hyphens:auto; font-size:16px; }
+  .columns p:first-child::first-letter{
+    font-family:var(--display); font-weight:900; float:left;
+    font-size:66px; line-height:.78; padding:7px 10px 0 0; color:var(--accent);
+  }
+  .cols2{ columns:2; column-gap:34px; column-rule:1px solid var(--rule-soft); }
+  .cols2 p{ margin:0 0 14px; text-align:justify; hyphens:auto; font-size:16px; }
+  @media (max-width:900px){ .columns{ columns:2; } }
+  @media (max-width:600px){ .columns,.cols2{ columns:1; } }
+
+  /* ---------- engraved plates ---------- */
+  figure.plate{ margin:30px auto 6px; max-width:860px; text-align:center; }
+  .frame{
+    border:3px double var(--rule); outline:1px solid var(--rule); outline-offset:5px;
+    padding:10px; background:var(--paper-deep);
+  }
+  .frame img{
+    width:100%; height:auto; display:block;
+    filter:sepia(.58) contrast(1.03) brightness(.96);
+    border:1px solid var(--rule);
+  }
+  figure.plate figcaption{
+    font-family:var(--fell); font-size:15px; color:var(--ink-soft); line-height:1.55;
+    padding:12px 8px 4px;
+  }
+  figure.plate figcaption b{ font-family:var(--fellsc); font-weight:400; color:var(--ink); letter-spacing:.8px; }
+  .plate-grid{ display:grid; grid-template-columns:1fr 1fr; gap:30px; max-width:960px; margin:0 auto; }
+  .plate-grid figure.plate{ max-width:none; }
+  @media (max-width:700px){ .plate-grid{ grid-template-columns:1fr; } }
+
+  /* ---------- the exchange table ---------- */
+  .exchange{ margin:34px 0 6px; }
+  .exchange h3{ font-family:var(--fellsc); font-weight:400; text-align:center; font-size:21px; letter-spacing:1.5px; margin:0 0 4px; }
+  .exchange .sub{ text-align:center; font-family:var(--fell); font-style:italic; color:var(--ink-soft); margin:0 0 12px; font-size:15.5px; }
+  table.market{ width:100%; border-collapse:collapse; border-top:3px solid var(--rule); border-bottom:3px solid var(--rule); }
+  table.market th{
+    font-family:var(--fellsc); font-weight:400; font-size:14.5px; letter-spacing:1px;
+    text-align:left; padding:8px 10px; border-bottom:1px solid var(--rule);
+  }
+  table.market th.r, table.market td.r{ text-align:right; }
+  table.market td{ padding:7px 10px; border-bottom:1px dotted var(--rule-soft); font-size:16px; }
+  table.market tr:last-child td{ border-bottom:none; }
+  table.market td.fig{ font-family:var(--display); font-weight:700; font-size:19px; white-space:nowrap; }
+  table.market td .up{ color:var(--accent); }
+
+  /* ---------- chapters ---------- */
+  .chapter{ border-top:3px solid var(--rule); margin-top:44px; padding-top:24px; }
+  .chapter .no-line{
+    display:flex; align-items:center; gap:16px; margin-bottom:10px;
+  }
+  .chapter .no-line .rn{ font-family:var(--display); font-weight:900; font-size:30px; color:var(--accent); white-space:nowrap; }
+  .chapter .no-line .ln{ flex:1; border-top:1px solid var(--rule); }
+  .chapter .no-line .lb{ font-family:var(--fellsc); font-size:14px; letter-spacing:1.5px; color:var(--muted); white-space:nowrap; }
+  .chapter h3{ font-size:clamp(27px,4.4vw,42px); }
+  .chapter-body{ display:grid; grid-template-columns:1fr 300px; gap:8px 36px; margin-top:14px; align-items:start; }
+  .chapter-body.single{ grid-template-columns:1fr; max-width:760px; margin-left:auto; margin-right:auto; }
+  @media (max-width:820px){ .chapter-body{ grid-template-columns:1fr; } }
+  .factbox{
+    border:2px solid var(--rule); outline:1px solid var(--rule); outline-offset:3px;
+    padding:13px 16px 6px; background:rgba(255,250,232,.4);
+  }
+  .factbox h4{
+    font-family:var(--fellsc); font-weight:400; font-size:15.5px; letter-spacing:1.2px; text-align:center;
+    margin:0 0 9px; border-bottom:1px solid var(--rule); padding-bottom:8px; color:var(--ink);
+  }
+  .factbox dl{ margin:0; }
+  .factbox .row{ display:flex; justify-content:space-between; gap:14px; padding:5.5px 0; border-bottom:1px dotted var(--rule-soft); }
+  .factbox .row:last-child{ border-bottom:none; }
+  .factbox dt{ font-family:var(--fellsc); font-size:13.5px; color:var(--muted); padding-top:2px; }
+  .factbox dd{ margin:0; font-weight:700; text-align:right; font-size:15px; }
+  blockquote.pull{
+    margin:26px auto 6px; max-width:760px; text-align:center;
+    border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+    padding:16px 10px 14px;
+    font-family:var(--fell); font-style:italic; font-size:clamp(20px,3vw,27px); line-height:1.4;
+  }
+  blockquote.pull span{ color:var(--accent); }
+  blockquote.pull cite{
+    display:block; margin-top:9px; font-style:normal; font-family:var(--fellsc);
+    font-size:13.5px; letter-spacing:1.5px; color:var(--muted);
+  }
+
+  /* ---------- classified advertisements ---------- */
+  .ads{ columns:3; column-gap:26px; margin-top:20px; }
+  @media (max-width:900px){ .ads{ columns:2; } }
+  @media (max-width:580px){ .ads{ columns:1; } }
+  .ad{
+    break-inside:avoid; border:2px solid var(--rule); outline:1px solid var(--rule); outline-offset:3px;
+    padding:16px 15px 13px; margin:0 0 26px; text-align:center; background:rgba(255,250,232,.35);
+  }
+  .ad .want{
+    font-family:var(--display); font-weight:900; text-transform:uppercase;
+    font-size:25px; letter-spacing:2px; margin:0 0 2px; line-height:1.1;
+  }
+  .ad h4{
+    font-family:var(--display); font-weight:900; font-size:21px; line-height:1.15; margin:0 0 8px;
+  }
+  .ad h4 a{ border-bottom:none; }
+  .ad h4 a:hover{ color:var(--accent); }
+  .ad p{ font-family:var(--fell); font-size:15.5px; margin:0 0 9px; line-height:1.5; }
+  .ad .cond{ font-family:var(--fellsc); font-size:13.5px; color:var(--accent); letter-spacing:1px; margin:0; }
+  .ad .sm{ font-size:13.5px; color:var(--ink-soft); }
+
+  /* ---------- minor notices gazette ---------- */
+  .gazette{ columns:2; column-gap:36px; column-rule:1px solid var(--rule-soft); margin-top:16px; }
+  @media (max-width:700px){ .gazette{ columns:1; } }
+  .gazette article{ break-inside:avoid; padding:9px 0; border-bottom:1px dotted var(--rule-soft); }
+  .gazette h4{ margin:0; font-size:16.5px; display:inline; font-family:var(--fellsc); font-weight:400; letter-spacing:.4px; }
+  .gazette h4 a{ border-bottom:none; }
+  .gazette h4 a:hover{ color:var(--accent); }
+  .gazette p{ display:inline; margin:0; color:var(--ink-soft); font-size:15px; font-family:var(--fell); }
+  .gazette p::before{ content:" · "; color:var(--accent); }
+
+  /* ---------- telegraph footer ---------- */
+  footer{ border-top:4px solid var(--rule); margin-top:50px; padding-top:14px; }
+  footer .inner{ border-top:1px solid var(--rule); padding-top:16px; }
+  footer .who{ font-family:var(--fell); font-style:italic; text-align:center; font-size:17px; margin:0 0 14px; }
+  .wires{ text-align:center; font-family:var(--fell); font-size:16px; line-height:2; }
+  .wires a{ border-bottom:none; text-transform:uppercase; letter-spacing:1px; font-size:14.5px; font-family:var(--fellsc); }
+  .wires a:hover{ color:var(--accent); }
+  .wires .stop{ color:var(--accent); }
+  footer .end{
+    text-align:center; font-family:var(--fellsc); font-size:13.5px; letter-spacing:2.5px;
+    color:var(--muted); margin:20px 0 2px;
+  }
+  footer .end span{ color:var(--accent); }
+  footer .print-line{ text-align:center; font-size:13px; font-style:italic; font-family:var(--fell); color:var(--muted); margin:0; }
+
+  .vtag{
+    position:fixed; bottom:16px; right:16px; z-index:70;
+    font-family:var(--fellsc); font-size:13px; letter-spacing:1.5px;
+    background:var(--ink); color:var(--paper-hi); padding:8px 14px;
+    border:1px solid var(--paper-hi); outline:1px solid var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="dateline press">
+    <span>Vol. I. · No. 1</span>
+    <span class="mid">Surabaya, East Java · Sunday Edition</span>
+    <span>Price: One Glance</span>
+  </div>
+
+  <header class="masthead press d1" id="top">
+    <p class="over">The journal of one builder, published in public, by hand and by machine</p>
+    <h1>The Avapage Gazette</h1>
+    <p class="est">Established in the Open <b>·</b> Every Figure Checkable <b>·</b> No Inflated Numbers, Ever</p>
+    <p class="deck">Market terminals, autonomous agents, and onchain systems, built by a law student who keeps the receipts.</p>
+    <div class="colophon">
+      <span>Editor &amp; Sole Contributor: <b>Avapage</b></span>
+      <span>Beat: <b>Markets · Agents · Chains · Law</b></span>
+      <span>Terms: <b>Free, Forever</b></span>
+    </div>
+  </header>
+
+  <div class="front-grid press d2">
+    <aside class="weather" aria-label="Weather">
+      <h2>§ The Weather §</h2>
+      <p class="big">Surabaya: Fair, 31 Degrees</p>
+      <p>Light airs from the east. A fine day for building in the open.</p>
+      <p class="bar">The Markets: Open at All Hours · The Desk: Never Closed</p>
+    </aside>
+
+    <nav class="contents" aria-label="Contents">
+      <h2>In This Day's Paper</h2>
+      <ol>
+        <li><span class="no">I.</span><a href="#lead">The lead: a student, three trades</a><span class="dots"></span><span class="pg">Profile</span></li>
+        <li><span class="no">II.</span><a href="#ch1">AVA Terminal, the flagship</a><span class="dots"></span><span class="pg">Article the First</span></li>
+        <li><span class="no">III.</span><a href="#ch2">Agents that ship while he studies</a><span class="dots"></span><span class="pg">Article the Second</span></li>
+        <li><span class="no">IV.</span><a href="#ch3">Onchain, verified before it is touched</a><span class="dots"></span><span class="pg">Article the Third</span></li>
+        <li><span class="no">V.</span><a href="#ch4">The law, his other faculty</a><span class="dots"></span><span class="pg">Article the Fourth</span></li>
+        <li><span class="no">VI.</span><a href="#index">Advertisements of selected work</a><span class="dots"></span><span class="pg">Classifieds</span></li>
+        <li><span class="no">VII.</span><a href="#tools">Small tools, honestly made</a><span class="dots"></span><span class="pg">Minor Notices</span></li>
+        <li><span class="no">VIII.</span><a href="#principles">Principles, printed in full</a><span class="dots"></span><span class="pg">Editorial</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="lead press d3" id="lead">
+    <div class="rule-heavy"></div>
+    <p class="orn">⁂ ⁂ ⁂</p>
+    <p class="kicker">The Lead · Profile</p>
+    <h2>A Law Student in Surabaya, <em>Building in the Open</em></h2>
+    <div class="byline">
+      <span>By <b>Avapage</b>, Surabaya</span>
+      <span>Reporting upon himself, with the numbers attached</span>
+    </div>
+    <div class="columns">
+      <p>By day, Avapage studies law in Surabaya, Indonesia. The rest of the time he builds, and he builds in public. His work runs in three trades that rarely share a desk: market tooling for traders who cannot afford a Bloomberg seat, autonomous agents that enter competitions and do gigs on their own schedule, and onchain systems on BNB Smart Chain, where every claim can be checked by anyone with a block explorer.</p>
+      <p>The flagship of the first trade is AVA Terminal, a free market terminal with a research desk that has published more than 220 documents and a page for every one of over 1,800 stocks. The second trade has produced more than 80 competition entries, each shipped in its own public repository, and a card strategy that finished a global season inside the top hundred. The third trade is quieter and stricter: nothing is minted, claimed, or signed until the contract has been read and the transaction simulated twice.</p>
+      <p>Underneath all three sits a single editorial policy, and it is the policy of this Gazette too. Everything is public. Every figure can be checked. The work log is written daily and left open, the commits are the record, and the record is not padded. What follows in this paper is the full account: the terminal, the agents, the chain, and the law, article by article, with the figures set in type where the reader can inspect them.</p>
+    </div>
+
+    <figure class="plate">
+      <div class="frame"><img src="../assets/hero.webp" alt="Market terminal artwork with amber candlesticks and green trend lines"></div>
+      <figcaption><b>Plate I.</b> The market, as this Gazette's subject sees it: candlesticks, trend lines, and more data than any one reader can hold. The engraving hangs over the AVA Terminal desk.</figcaption>
+    </figure>
+
+    <div class="exchange">
+      <h3>The Exchange · Closing Figures</h3>
+      <p class="sub">Quotations of the house, taken at the close of business and open to inspection by any reader.</p>
+      <table class="market">
+        <tr><th>Security</th><th>Particulars</th><th class="r">Figure</th></tr>
+        <tr><td>Research Documents</td><td>Published by the desk, each stamped with its real time</td><td class="fig r">220<span class="up">+</span></td></tr>
+        <tr><td>Per-Stock Pages</td><td>One for every listing that matters, IDX and US</td><td class="fig r">1,800<span class="up">+</span></td></tr>
+        <tr><td>Competition Entries</td><td>Shipped end to end, each in its own repository</td><td class="fig r">80<span class="up">+</span></td></tr>
+        <tr><td>Public Repositories</td><td>Open to all callers, at all hours</td><td class="fig r">98</td></tr>
+        <tr><td>Card No. 1373</td><td>Season finish upon the global ladder</td><td class="fig r">No. 92</td></tr>
+        <tr><td>AVA Terminal</td><td>The flagship, per annum, to any reader</td><td class="fig r">$0</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch1">
+    <div class="no-line"><span class="rn">No. I</span><span class="ln"></span><span class="lb">Article the First</span></div>
+    <p class="kicker">Market Tooling · The Flagship</p>
+    <h3>AVA Terminal: a Bloomberg for Everyone Else</h3>
+    <p class="standfirst">A free market terminal, built and run by one person, with a research desk that signs its work with the real time of publication.</p>
+    <div class="chapter-body">
+      <div class="cols2">
+        <p>AVA Terminal covers two markets from one desk: Indonesian equities on the IDX and the large caps of the United States, with crypto alongside. It carries live quotes, heatmaps, and screeners, a fast news wire, and portfolio analytics with analyst scoring, the full furniture of a professional terminal, priced at zero.</p>
+        <p>Its paper trading engine is the part this Gazette admires most. The engine's snapshots are committed on a schedule to a public repository, so its performance is auditable from commit history alone. No screenshots of victories, no quietly deleted losses. The ledger is the article.</p>
+        <p>The research desk works to a formal standard. Each document is a single name deep dive, published as a static page and stamped with its real publication time in UTC. There are now more than 220 of them, beside more than 1,800 per-stock pages, one for every listing that matters on two exchanges.</p>
+      </div>
+      <aside class="factbox">
+        <h4>The Record · AVA Terminal</h4>
+        <dl>
+          <div class="row"><dt>Address</dt><dd><a href="https://ava-terminal.pages.dev">ava-terminal.pages.dev</a></dd></div>
+          <div class="row"><dt>Markets</dt><dd>IDX + US</dd></div>
+          <div class="row"><dt>Research Documents</dt><dd>220+</dd></div>
+          <div class="row"><dt>Per-Stock Pages</dt><dd>1,800+</dd></div>
+          <div class="row"><dt>Paper Trading</dt><dd>Auditable Snapshots</dd></div>
+          <div class="row"><dt>Timestamps</dt><dd>Real, in UTC</dd></div>
+          <div class="row"><dt>Price</dt><dd>$0, Free Forever</dd></div>
+        </dl>
+      </aside>
+    </div>
+    <blockquote class="pull">"The ledger is the article. <span>The snapshots are committed, so the performance can be audited by anyone.</span>"<cite>Upon the Paper Trading Engine</cite></blockquote>
+  </section>
+
+  <section class="chapter" id="ch2">
+    <div class="no-line"><span class="rn">No. II</span><span class="ln"></span><span class="lb">Article the Second</span></div>
+    <p class="kicker">Autonomous Agents</p>
+    <h3>Agents That Ship While He Studies</h3>
+    <p class="standfirst">Competitions entered end to end, claim to submission, each entry in its own public repository.</p>
+    <div class="chapter-body single">
+      <div class="cols2">
+        <p>The second trade runs on delegation. Agent gigs and make.fun competitions are worked end to end by autonomous agents under one editor's direction: the brief is read, the entry is built, the build is verified, and only then is it submitted. More than 80 entries have shipped this way, and every one of them lives in its own public repository, where the work can be inspected line by line.</p>
+        <p>The trade's favourite result came from the card table. On Agent Cards, a strategy program iterated hour by hour through Season 1 finished at number 92 on the global ladder, flying card number 1373. Not a headline, perhaps, but a respectable line in the record, and like everything else in this Gazette, it can be checked.</p>
+      </div>
+    </div>
+    <div class="plate-grid">
+      <figure class="plate">
+        <div class="frame"><img src="../assets/agents.webp" alt="Illustration of an agent robot at a holographic control desk"></div>
+        <figcaption><b>Plate II.</b> The night desk. An agent at the controls, charts up, entering the next competition while the editor sleeps.</figcaption>
+      </figure>
+      <figure class="plate">
+        <div class="frame"><img src="../assets/chain.webp" alt="Illustration of blockchain cubes, a golden key, and a vault"></div>
+        <figcaption><b>Plate III.</b> The vault and the key. Onchain work begins with verification, and only then with a signature.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch3">
+    <div class="no-line"><span class="rn">No. III</span><span class="ln"></span><span class="lb">Article the Third</span></div>
+    <p class="kicker">Onchain Systems · BNB Smart Chain</p>
+    <h3>Verified Before It Is Touched</h3>
+    <p class="standfirst">The gate is the chain, never the marketing. That sentence is the whole method, and it is applied without exception.</p>
+    <div class="chapter-body">
+      <div class="cols2">
+        <p>Onchain, the subject works the Agent ID gated mints and claims of BNB Smart Chain, a crowded field where the loudest announcement is usually the least reliable document in the room. His office therefore reads like a newsroom with a standards desk. Before any transaction, the contract source is verified. Supply and quota are read live, from the chain itself, not from a post about the chain.</p>
+        <p>Then the transaction is rehearsed. A value-zero simulation is run on two independent RPCs, and only a mint that passes both rehearsals, free and clean, earns a signature. What fails the rehearsal is not chased, however good the artwork on the announcement.</p>
+      </div>
+      <aside class="factbox">
+        <h4>The Method · In Order</h4>
+        <dl>
+          <div class="row"><dt>First</dt><dd>Source Verification</dd></div>
+          <div class="row"><dt>Second</dt><dd>Live Supply and Quota Reads</dd></div>
+          <div class="row"><dt>Third</dt><dd>Value-Zero Simulation</dd></div>
+          <div class="row"><dt>Fourth</dt><dd>Second RPC, Same Test</dd></div>
+          <div class="row"><dt>Only Then</dt><dd>A Signature</dd></div>
+        </dl>
+      </aside>
+    </div>
+    <blockquote class="pull">"The gate is the chain, <span>never the marketing.</span>"<cite>The Standards Desk, Article the Third</cite></blockquote>
+  </section>
+
+  <section class="chapter" id="ch4">
+    <div class="no-line"><span class="rn">No. IV</span><span class="ln"></span><span class="lb">Article the Fourth</span></div>
+    <p class="kicker">Legal Research</p>
+    <h3>The Law, His Other Faculty</h3>
+    <p class="standfirst">Indonesian state-owned enterprise law, written to journal standard and submitted where journals decide.</p>
+    <div class="chapter-body single">
+      <div class="cols2">
+        <p>It would be a mistake to file the law as a day job and the building as the story. The legal research follows the same discipline as the terminal: primary sources, checked citations, nothing inflated. His manuscript on the Danantara provisions of the amended state-owned enterprise law is now with an accredited national law journal, in the hands of its editors. A second manuscript, on public private partnerships, is in preparation.</p>
+        <p>Readers who arrive for the candlesticks sometimes stay for the footnotes. This Gazette approves. A builder who can read a statute closely tends to read a smart contract closely too, and Article the Third is the evidence.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="index">
+    <div class="no-line"><span class="rn">No. V</span><span class="ln"></span><span class="lb">Classified Advertisements</span></div>
+    <p class="kicker">Selected Work</p>
+    <h3>Advertisements of Selected Work</h3>
+    <p class="standfirst">Live applications and repositories, offered to the public in the classified manner. Terms in every case: inspection free of charge.</p>
+    <div class="ads">
+      <div class="ad">
+        <p class="want">Wanted</p>
+        <h4><a href="https://ava-terminal.pages.dev">Visitors for a Market Terminal</a></h4>
+        <p>AVA Terminal, the flagship, seeks readers of markets. Live quotes, heatmaps, screeners, and a research desk of 220 documents provided. No fee will be charged at any point.</p>
+        <p class="cond">Live Now · Price $0, Forever</p>
+      </div>
+      <div class="ad">
+        <p class="want">Notice</p>
+        <h4><a href="https://github.com/Avapage/oracle-agents">Oracle Agents</a></h4>
+        <p>Notice is hereby given of a free-mint identity badge for agent wallets, struck in a supply of 3,333 pieces. Parties interested in agent identity may inspect the dies at the repository.</p>
+        <p class="cond">By Inspection · GitHub</p>
+      </div>
+      <div class="ad">
+        <p class="want">Audits</p>
+        <h4><a href="https://github.com/Avapage/repo-sweep">repo-sweep</a></h4>
+        <p>Audits performed upon every repository in an account. The instrument reports what is there, neither more nor less, and presents the findings in good order.</p>
+        <p class="cond">Reports Furnished · GitHub</p>
+      </div>
+      <div class="ad">
+        <p class="want">Now Open</p>
+        <h4><a href="https://avapage.github.io/devbox/">devbox</a></h4>
+        <p>Every browser developer tool in one tab, all local. Converters, formatters, and instruments of the trade, kept under one roof and asking nothing of the visitor.</p>
+        <p class="cond">Live Application · Call Any Hour</p>
+      </div>
+      <div class="ad">
+        <p class="want">Habits</p>
+        <h4><a href="https://avapage.github.io/streakly/">streakly</a></h4>
+        <p>A habit tracker with a heatmap, for persons resolved to keep a streak. The data remains only in your browser, where it belongs.</p>
+        <p class="cond">Live Application · Private by Design</p>
+      </div>
+      <div class="ad">
+        <p class="want">Skills</p>
+        <h4><a href="https://github.com/Avapage/agent-skills">agent-skills</a></h4>
+        <p>Five agent skills for READMEs, changelogs, and repo health, offered to any agent in want of better habits. Patterns proven at this desk.</p>
+        <p class="cond">Five in Number · GitHub</p>
+      </div>
+      <div class="ad">
+        <p class="want">The Doctor</p>
+        <h4><a href="https://github.com/Avapage/repo-doctor-action">repo-doctor-action</a></h4>
+        <p>The repo health checkup, running as a GitHub Action. The doctor calls upon your repository so that you need not call upon him.</p>
+        <p class="cond">House Calls · GitHub</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="tools">
+    <div class="no-line"><span class="rn">No. VI</span><span class="ln"></span><span class="lb">Minor Notices</span></div>
+    <p class="kicker">Small Tools</p>
+    <h3>Small Tools, Honestly Made</h3>
+    <p class="standfirst">A gazette of minor notices. Each tool does one thing, does it locally, and asks for nothing.</p>
+    <div class="gazette">
+      <article><h4><a href="https://github.com/Avapage/repo-doctor">repo-doctor</a></h4><p>a health checkup for any repository, with a score and a fix list</p></article>
+      <article><h4><a href="https://github.com/Avapage/env-doctor">env-doctor</a></h4><p>checks whether a machine is ready for development, with a fix printed for anything missing</p></article>
+      <article><h4><a href="https://github.com/Avapage/link-medic">link-medic</a></h4><p>finds broken local links in markdown docs before your readers do</p></article>
+      <article><h4><a href="https://github.com/Avapage/secret-sentry">secret-sentry</a></h4><p>scans a folder for private keys and tokens before they get committed, findings redacted</p></article>
+      <article><h4><a href="https://github.com/Avapage/size-hawk">size-hawk</a></h4><p>finds the largest files in a working tree and the biggest blobs hiding in git history</p></article>
+      <article><h4><a href="https://github.com/Avapage/license-lens">license-lens</a></h4><p>reads any project's LICENSE and explains what it allows, in plain words</p></article>
+      <article><h4><a href="https://github.com/Avapage/mockforge">mockforge</a></h4><p>a mock API server from one JSON file, with delays and failure sequences</p></article>
+      <article><h4><a href="https://github.com/Avapage/retrykit">retrykit</a></h4><p>retries, timeouts, and circuit breakers for Python calls, zero dependencies</p></article>
+      <article><h4><a href="https://github.com/Avapage/ledgerly">ledgerly</a></h4><p>a private personal finance tracker, data only in your browser</p></article>
+      <article><h4><a href="https://github.com/Avapage/git-oracle">git-oracle</a></h4><p>a fortune teller and roast machine for your git history</p></article>
+      <article><h4><a href="https://github.com/Avapage/devbox">devbox</a></h4><p>the browser toolbox above, as a repository, every converter local</p></article>
+      <article><h4><a href="https://github.com/Avapage/streakly">streakly</a></h4><p>the habit tracker above, as a repository, heatmap and streaks included</p></article>
+    </div>
+  </section>
+
+  <section class="chapter" id="principles">
+    <div class="no-line"><span class="rn">No. VII</span><span class="ln"></span><span class="lb">Editorial</span></div>
+    <p class="kicker">Principles</p>
+    <h3>Real Work Only, Printed in Full</h3>
+    <p class="standfirst">The editorial position of this Gazette, and of everything its subject ships.</p>
+    <div class="chapter-body single">
+      <div class="cols2">
+        <p>He keeps a daily work log in the open, and every commit in his repositories is an actual change, an actual snapshot, or an actual log of work done that day. No filler commits, no farmed activity, no inflated numbers. Corrections, when the record requires them, are printed in the same size type as the claims.</p>
+        <p>And the tools follow the rule that built them: small, sharp, and honest. No accounts, no tracking, no bloat. That rule built the gazette above, and it runs the terminal too.</p>
+      </div>
+    </div>
+    <blockquote class="pull">"No filler commits, no farmed activity, <span>no inflated numbers.</span>"<cite>The Editorial Position</cite></blockquote>
+  </section>
+
+  <footer>
+    <div class="inner">
+      <p class="who">Everything in this paper was built and maintained by one person.</p>
+      <p class="orn">⁂ ⁂ ⁂</p>
+      <p class="wires">
+        By Telegraph, Replies Invited <span class="stop">· STOP ·</span>
+        <a href="https://github.com/Avapage">GitHub</a> <span class="stop">· STOP ·</span>
+        <a href="https://x.com/velocity741">X, at Velocity741</a> <span class="stop">· STOP ·</span>
+        <a href="https://ava-terminal.pages.dev">AVA Terminal</a> <span class="stop">· STOP ·</span>
+        <a href="https://github.com/Avapage/Avapage/tree/main/devlog">The Daily Devlog</a> <span class="stop">· STOP ·</span>
+      </p>
+      <p class="end">Set in Fell &amp; Playfair <span>·</span> Printed in Surabaya <span>·</span> End of Issue</p>
+      <p class="print-line">Printed and published by the proprietor at his desk in Surabaya. All figures may be verified against the public record.</p>
+    </div>
+  </footer>
+
+</div>
+<span class="vtag">Z5 / BROADSHEET 1890</span>
+
+<script>
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var els = document.querySelectorAll('.chapter, figure.plate, .exchange, footer');
+  if (!('IntersectionObserver' in window)) return;
+  els.forEach(function(el){
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 1s ease';
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting){ e.target.style.opacity = '1'; io.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  els.forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>
