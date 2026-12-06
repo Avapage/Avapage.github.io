@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avapage: WebGL Terminal. Market Terminals, Autonomous Agents, Onchain Systems</title>
+<meta name="description" content="Avapage, a law student in Surabaya who builds AVA Terminal, autonomous agents, and onchain systems on BNB Smart Chain. 220+ research documents, 80+ competition entries, 98 public repositories. Now with a live WebGL hero, ticking data and magnetic everything.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070d;
+    --bg2:#090d18;
+    --panel:rgba(16,22,38,.72);
+    --panel-solid:#0d1322;
+    --line:rgba(120,160,255,.16);
+    --line-hot:rgba(245,185,66,.55);
+    --ink:#eef2ff;
+    --ink-soft:#b9c4de;
+    --muted:#7d8bab;
+    --amber:#f5b942;
+    --amber2:#E8A33D;
+    --green:#34d399;
+    --red:#fb7185;
+    --cyan:#38bdf8;
+    --violet:#a78bfa;
+    --sans:"Space Grotesk",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  html.lenis, html.lenis body{ height:auto; }
+  .lenis.lenis-smooth{ scroll-behavior:auto !important; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:17px; line-height:1.6;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  ::selection{ background:var(--amber); color:#0a0c14; }
+  a{ color:var(--cyan); text-decoration:none; }
+  a:hover{ color:var(--amber); }
+  section{ scroll-margin-top:110px; position:relative; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 24px; position:relative; z-index:3; }
+
+  /* ---------- Animated shader-style gradient sky ---------- */
+  .sky{
+    position:fixed; inset:-20%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(42% 38% at 18% 12%, rgba(56,189,248,.20), transparent 70%),
+      radial-gradient(38% 42% at 84% 20%, rgba(167,139,250,.18), transparent 70%),
+      radial-gradient(50% 40% at 55% 88%, rgba(245,185,66,.13), transparent 70%),
+      radial-gradient(30% 30% at 30% 65%, rgba(52,211,153,.10), transparent 70%),
+      linear-gradient(160deg, #05070d 0%, #090d18 45%, #05070d 100%);
+    animation:skyShift 18s ease-in-out infinite alternate;
+  }
+  @keyframes skyShift{
+    0%{ transform:translate3d(-2%,-1%,0) scale(1) rotate(0deg); filter:hue-rotate(0deg); }
+    50%{ transform:translate3d(2%,2%,0) scale(1.06) rotate(1.2deg); }
+    100%{ transform:translate3d(-1%,3%,0) scale(1.1) rotate(-1deg); filter:hue-rotate(24deg); }
+  }
+  .gridlines{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.35;
+    background:
+      linear-gradient(rgba(120,160,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,160,255,.05) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 100%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 100%);
+  }
+  #bgfx{ position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.5; }
+
+  /* ---------- Custom cursor ---------- */
+  .cursor-dot,.cursor-ring{ position:fixed; top:0; left:0; z-index:200; pointer-events:none; border-radius:50%; }
+  .cursor-dot{ width:8px; height:8px; background:var(--amber); transform:translate(-50%,-50%); box-shadow:0 0 14px rgba(245,185,66,.9); }
+  .cursor-ring{
+    width:38px; height:38px; border:1.5px solid rgba(245,185,66,.75);
+    transform:translate(-50%,-50%); transition:width .25s, height .25s, border-color .25s, background .25s;
+  }
+  .cursor-ring.is-hot{ width:64px; height:64px; border-color:rgba(56,189,248,.9); background:rgba(56,189,248,.08); }
+  .cursor-ring.is-down{ width:26px; height:26px; background:rgba(245,185,66,.18); }
+  @media (hover:none), (pointer:coarse){ .cursor-dot,.cursor-ring{ display:none; } }
+  body.has-cursor, body.has-cursor a, body.has-cursor button{ cursor:none; }
+
+  /* ---------- Scroll progress ---------- */
+  .progress{ position:fixed; top:0; left:0; height:3px; width:100%; z-index:150; transform-origin:0 50%; transform:scaleX(0);
+    background:linear-gradient(90deg, var(--cyan), var(--amber), var(--green)); box-shadow:0 0 12px rgba(245,185,66,.6); }
+
+  /* ---------- Live ticker ---------- */
+  .tickerbar{
+    position:fixed; top:0; left:0; right:0; z-index:120; height:38px; overflow:hidden;
+    background:rgba(5,8,15,.88); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:12px; display:flex; align-items:center;
+  }
+  .tickerbar .live-dot{ flex:0 0 auto; margin:0 12px; color:var(--green); font-weight:700; letter-spacing:2px; animation:blink 1.6s infinite; }
+  @keyframes blink{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+  .ticker-track{ display:flex; gap:0; white-space:nowrap; will-change:transform; }
+  .tick{ display:inline-flex; gap:8px; align-items:baseline; padding:0 22px; border-right:1px dashed rgba(120,160,255,.18); }
+  .tick .sym{ color:var(--ink); font-weight:700; letter-spacing:1px; }
+  .tick .val{ color:var(--ink-soft); transition:color .2s; }
+  .tick .chg.up{ color:var(--green); } .tick .chg.down{ color:var(--red); }
+  .tick.flash-up .val{ color:var(--green); } .tick.flash-down .val{ color:var(--red); }
+
+  /* ---------- Top nav ---------- */
+  .topnav{
+    position:fixed; top:38px; left:0; right:0; z-index:110;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 24px; background:linear-gradient(180deg, rgba(5,7,13,.85), rgba(5,7,13,0));
+  }
+  .brand{ font-family:var(--mono); font-weight:700; letter-spacing:3px; font-size:14px; color:var(--ink); }
+  .brand i{ font-style:normal; color:var(--amber); }
+  .topnav nav{ display:flex; gap:6px; flex-wrap:wrap; }
+  .topnav nav a{
+    font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--ink-soft);
+    padding:8px 12px; border:1px solid transparent; border-radius:999px; transition:.25s;
+  }
+  .topnav nav a:hover{ color:var(--amber); border-color:var(--line-hot); background:rgba(245,185,66,.07); }
+  @media (max-width:760px){ .topnav nav{ display:none; } }
+
+  /* ---------- Hero ---------- */
+  .hero{ min-height:100vh; display:flex; align-items:center; padding:150px 0 90px; overflow:hidden; }
+  #gl{ position:absolute; inset:0; width:100%; height:100%; z-index:1; display:block; }
+  .hero-shade{ position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:radial-gradient(ellipse 75% 60% at 50% 42%, transparent 30%, rgba(5,7,13,.55) 78%, rgba(5,7,13,.92) 100%); }
+  .hero-inner{ position:relative; z-index:4; text-align:center; width:100%; }
+  .kicker{
+    font-family:var(--mono); font-size:12px; letter-spacing:4px; text-transform:uppercase; color:var(--amber);
+    margin:0 0 18px; display:inline-flex; gap:10px; align-items:center;
+  }
+  .kicker::before,.kicker::after{ content:""; width:38px; height:1px; background:linear-gradient(90deg, transparent, var(--amber)); display:inline-block; }
+  .kicker::after{ background:linear-gradient(90deg, var(--amber), transparent); }
+  .hero h1{
+    font-size:clamp(58px,13vw,150px); line-height:.95; margin:0; font-weight:700; letter-spacing:-1px; text-transform:uppercase;
+  }
+  .hero h1 .ch{ display:inline-block; will-change:transform; }
+  .hero h1 .ch.hot{ color:var(--amber); text-shadow:0 0 34px rgba(245,185,66,.55); }
+  .type-line{ font-family:var(--mono); font-size:clamp(14px,2.4vw,20px); color:var(--cyan); min-height:1.6em; margin:20px 0 6px; }
+  .type-line .caret{ display:inline-block; width:10px; height:1.05em; background:var(--cyan); vertical-align:text-bottom; margin-left:3px; animation:blink 0.9s steps(1) infinite; }
+  .hero .deck{ color:var(--ink-soft); font-size:clamp(16px,2.2vw,20px); max-width:640px; margin:14px auto 0; }
+  .cta-row{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:36px; }
+  .btn{
+    position:relative; display:inline-block; font-family:var(--mono); font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    padding:16px 30px; border-radius:999px; border:1px solid var(--line-hot); color:#0a0c14;
+    background:linear-gradient(120deg, var(--amber), var(--amber2)); box-shadow:0 8px 32px rgba(245,185,66,.35);
+    transition:box-shadow .3s, color .3s; will-change:transform;
+  }
+  .btn:hover{ color:#0a0c14; box-shadow:0 12px 44px rgba(245,185,66,.55); }
+  .btn.ghost{ background:rgba(10,14,26,.5); color:var(--ink); border-color:var(--line); box-shadow:none; backdrop-filter:blur(6px); }
+  .btn.ghost:hover{ color:var(--cyan); border-color:rgba(56,189,248,.6); }
+  .hero-meta{
+    margin:44px auto 0; display:flex; gap:14px 34px; justify-content:center; flex-wrap:wrap;
+    font-family:var(--mono); font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted);
+  }
+  .hero-meta b{ color:var(--ink); }
+  .hero-meta .coords{ color:var(--cyan); min-width:210px; }
+  .scroll-hint{
+    margin:52px auto 0; width:26px; height:44px; border:2px solid rgba(185,196,222,.4); border-radius:14px; position:relative;
+  }
+  .scroll-hint::after{ content:""; position:absolute; left:50%; top:8px; width:5px; height:9px; margin-left:-2.5px; border-radius:3px; background:var(--amber); animation:wheel 1.8s infinite; }
+  @keyframes wheel{ 0%{ transform:translateY(0); opacity:1; } 70%{ transform:translateY(16px); opacity:0; } 100%{ opacity:0; } }
+
+  /* ---------- Marquee ---------- */
+  .marquee{ border-top:1px solid var(--line); border-bottom:1px solid var(--line); overflow:hidden; padding:14px 0; background:rgba(9,13,24,.6); position:relative; z-index:3; }
+  .marquee-track{ display:flex; white-space:nowrap; will-change:transform; font-family:var(--mono); font-size:13px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); }
+  .marquee-track span{ padding:0 26px; }
+  .marquee-track b{ color:var(--amber); font-weight:700; }
+
+  /* ---------- Generic section furniture ---------- */
+  .sec{ padding:110px 0 30px; }
+  .sec-head{ max-width:760px; }
+  .sec-head .no{
+    font-family:var(--mono); color:var(--amber); font-size:13px; letter-spacing:3px; display:flex; align-items:center; gap:12px; margin:0 0 14px;
+  }
+  .sec-head .no::after{ content:""; flex:0 0 90px; height:1px; background:linear-gradient(90deg, var(--amber), transparent); }
+  .sec-head h2,.sec-head h3{ font-size:clamp(32px,5.4vw,54px); line-height:1.05; margin:0 0 14px; font-weight:700; letter-spacing:-.5px; }
+  .sec-head h2 em,.sec-head h3 em{ font-style:normal; color:var(--amber); }
+  .standfirst{ color:var(--ink-soft); font-size:19px; margin:0; max-width:640px; }
+  .cols{ columns:2; column-gap:44px; margin-top:30px; }
+  @media (max-width:760px){ .cols{ columns:1; } }
+  .cols p{ margin:0 0 16px; color:var(--ink-soft); text-align:justify; hyphens:auto; break-inside:avoid; }
+  .cols p b, .cols p strong{ color:var(--ink); }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:26px;
+    backdrop-filter:blur(10px); position:relative; overflow:hidden;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s, box-shadow .35s;
+  }
+  .panel::before{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .35s;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(56,189,248,.14), transparent 65%);
+  }
+  .panel:hover::before{ opacity:1; }
+  .panel:hover{ border-color:rgba(245,185,66,.4); box-shadow:0 24px 60px rgba(0,0,0,.45); }
+
+  figure.shot{ margin:36px 0 0; border-radius:18px; overflow:hidden; border:1px solid var(--line); position:relative; }
+  figure.shot img{ width:100%; height:auto; display:block; transform:scale(1.02); transition:transform 1.2s cubic-bezier(.2,.8,.2,1); }
+  figure.shot:hover img{ transform:scale(1.09); }
+  figure.shot figcaption{
+    position:absolute; left:0; right:0; bottom:0; padding:34px 22px 16px; font-size:13.5px; color:var(--ink-soft);
+    background:linear-gradient(180deg, transparent, rgba(4,6,12,.92));
+  }
+  figure.shot figcaption b{ color:var(--amber); font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; display:block; margin-bottom:4px; }
+
+  /* ---------- Stats band ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:44px; }
+  @media (max-width:760px){ .stats{ grid-template-columns:1fr 1fr; } }
+  .stat{ text-align:left; padding:24px 22px; }
+  .stat .num{ font-size:clamp(36px,4.6vw,52px); font-weight:700; line-height:1; font-family:var(--mono); color:var(--ink); }
+  .stat .num i{ font-style:normal; color:var(--amber); }
+  .stat small{ display:block; margin-top:10px; font-family:var(--mono); font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); line-height:1.7; }
+  .stat .bar{ height:4px; border-radius:2px; background:rgba(120,160,255,.14); margin-top:14px; overflow:hidden; }
+  .stat .bar i{ display:block; height:100%; width:0; background:linear-gradient(90deg, var(--cyan), var(--amber)); border-radius:2px; }
+
+  /* ---------- Fact rows ---------- */
+  .factgrid{ display:grid; grid-template-columns:1.15fr .85fr; gap:22px; margin-top:34px; align-items:start; }
+  @media (max-width:820px){ .factgrid{ grid-template-columns:1fr; } }
+  .factgrid .body p{ color:var(--ink-soft); margin:0 0 16px; text-align:justify; hyphens:auto; }
+  .factbox h4{ font-family:var(--mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--amber); margin:0 0 8px; }
+  .frow{ display:flex; justify-content:space-between; gap:16px; padding:11px 8px; border-bottom:1px dashed rgba(120,160,255,.16); border-radius:8px; transition:.25s; }
+  .frow:last-child{ border-bottom:none; }
+  .frow:hover{ background:rgba(245,185,66,.07); transform:translateX(6px); }
+  .frow dt{ font-family:var(--mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); padding-top:3px; }
+  .frow dd{ margin:0; font-weight:700; text-align:right; font-size:15.5px; }
+  .frow dd a{ color:var(--ink); border-bottom:1px solid var(--amber); }
+  .frow dd a:hover{ color:var(--amber); }
+
+  blockquote.pull{
+    margin:52px auto 6px; max-width:860px; text-align:center; padding:38px 30px; border-radius:20px;
+    background:linear-gradient(140deg, rgba(245,185,66,.08), rgba(56,189,248,.06)); border:1px solid var(--line);
+    font-size:clamp(21px,3.1vw,30px); line-height:1.4; font-weight:500;
+  }
+  blockquote.pull span{ color:var(--amber); }
+  blockquote.pull cite{ display:block; margin-top:14px; font-family:var(--mono); font-style:normal; font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); }
+
+  /* ---------- Live chart panel ---------- */
+  .chart-panel{ margin-top:34px; }
+  .chart-head{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  .chart-head h4{ margin:0; font-family:var(--mono); font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--ink-soft); }
+  .chart-head .px{ font-family:var(--mono); font-size:22px; font-weight:700; }
+  .chart-head .px small{ font-size:12px; margin-left:8px; }
+  .chart-head .px small.up{ color:var(--green); } .chart-head .px small.down{ color:var(--red); }
+  #livechart{ width:100%; height:220px; display:block; }
+
+  /* ---------- Cards (projects + plates) ---------- */
+  .cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:36px; }
+  @media (max-width:980px){ .cards{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:620px){ .cards{ grid-template-columns:1fr; } }
+  .card{ padding:22px; transform-style:preserve-3d; will-change:transform; }
+  .card h4{ margin:0 0 6px; font-size:20px; }
+  .card h4 a{ color:var(--ink); }
+  .card h4 a:hover{ color:var(--amber); }
+  .card p{ margin:0 0 14px; color:var(--ink-soft); font-size:15px; }
+  .card canvas.spark{ width:100%; height:44px; display:block; margin:6px 0 14px; }
+  .tag{
+    display:inline-block; font-family:var(--mono); font-size:10px; letter-spacing:2px; text-transform:uppercase;
+    padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--ink-soft);
+  }
+  .tag.live{ color:#06281c; background:var(--green); border-color:var(--green); font-weight:700; animation:blink 2.4s infinite; }
+  .card .go{ font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; float:right; margin-top:3px; }
+
+  /* ---------- Method steps ---------- */
+  .steps{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:36px; }
+  @media (max-width:980px){ .steps{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .steps{ grid-template-columns:1fr; } }
+  .step{ padding:20px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); width:100%; }
+  .step .n{ font-family:var(--mono); font-size:26px; font-weight:700; color:var(--muted); transition:.3s; }
+  .step h5{ margin:10px 0 6px; font-size:16px; }
+  .step p{ margin:0; font-size:13.5px; color:var(--ink-soft); }
+  .step .pip{ height:4px; border-radius:2px; background:rgba(120,160,255,.15); margin-top:14px; overflow:hidden; }
+  .step .pip i{ display:block; height:100%; width:0; background:var(--amber); transition:width .5s; }
+  .step.on{ border-color:var(--line-hot); }
+  .step.on .n{ color:var(--amber); text-shadow:0 0 18px rgba(245,185,66,.6); }
+  .step.on .pip i{ width:100%; }
+  .step.done .n{ color:var(--green); }
+
+  /* ---------- Tools ---------- */
+  .tools{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:36px; }
+  @media (max-width:980px){ .tools{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .tools{ grid-template-columns:1fr; } }
+  .tool{ padding:18px; }
+  .tool h4{ margin:0 0 5px; font-size:16.5px; }
+  .tool h4 a{ color:var(--ink); }
+  .tool h4 a:hover{ color:var(--amber); }
+  .tool p{ margin:0; color:var(--muted); font-size:13.5px; }
+  .tool .dot{ width:8px; height:8px; border-radius:50%; background:var(--cyan); display:inline-block; margin-right:8px; box-shadow:0 0 10px rgba(56,189,248,.8); }
+  .tool:nth-child(3n) .dot{ background:var(--amber); box-shadow:0 0 10px rgba(245,185,66,.8); }
+  .tool:nth-child(4n) .dot{ background:var(--green); box-shadow:0 0 10px rgba(52,211,153,.8); }
+  .tool:nth-child(5n) .dot{ background:var(--violet); box-shadow:0 0 10px rgba(167,139,250,.8); }
+
+  /* ---------- Footer ---------- */
+  footer{ margin-top:110px; border-top:1px solid var(--line); padding:44px 0 60px; position:relative; z-index:3; background:rgba(5,7,13,.7); backdrop-filter:blur(8px); }
+  footer .who{ font-size:19px; margin:0 0 18px; color:var(--ink-soft); }
+  footer .who b{ color:var(--ink); }
+  footer .links{ display:flex; flex-wrap:wrap; gap:10px 26px; }
+  footer .links a{ font-family:var(--mono); font-size:12px; letter-spacing:2px; text-transform:uppercase; font-weight:700; }
+  footer .end{ margin-top:30px; font-family:var(--mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  footer .end span i{ font-style:normal; color:var(--amber); }
+  #toTop{ margin-top:26px; }
+
+  .vtag{
+    position:fixed; bottom:16px; right:16px; z-index:170;
+    font-family:var(--mono); font-size:11px; letter-spacing:2px; font-weight:700;
+    background:linear-gradient(120deg, var(--amber), var(--amber2)); color:#0a0c14; padding:9px 15px; border-radius:999px;
+    box-shadow:0 8px 28px rgba(245,185,66,.45);
+  }
+
+  [data-reveal]{ will-change:transform,opacity; }
+  @media (prefers-reduced-motion: reduce){
+    .sky,.marquee-track,.scroll-hint::after,.tickerbar .live-dot,.tag.live,.type-line .caret{ animation:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="gridlines" aria-hidden="true"></div>
+<canvas id="bgfx" aria-hidden="true"></canvas>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="cursor-ring" id="cring" aria-hidden="true"></div>
+<div class="cursor-dot" id="cdot" aria-hidden="true"></div>
+
+<div class="tickerbar" aria-hidden="true">
+  <span class="live-dot">● LIVE</span>
+  <div class="ticker-track" id="tickertrack"></div>
+</div>
+
+<header class="topnav">
+  <span class="brand">AVA<i>PAGE</i><span style="color:var(--muted)"> / X1</span></span>
+  <nav>
+    <a href="#lead">Profile</a>
+    <a href="#ch1">Terminal</a>
+    <a href="#ch2">Agents</a>
+    <a href="#ch3">Onchain</a>
+    <a href="#ch4">Law</a>
+    <a href="#index">Work</a>
+    <a href="#tools">Tools</a>
+  </nav>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap hero-inner">
+    <p class="kicker" data-reveal>Surabaya · Building in the open · Every figure checkable</p>
+    <h1 id="herotitle" aria-label="Avapage">Avapage</h1>
+    <p class="type-line"><span id="typer"></span><span class="caret"></span></p>
+    <p class="deck" data-reveal>Market terminals, autonomous agents, and onchain systems, built by a law student who keeps the receipts. This page is the overengineered edition: WebGL, live data, and not one quiet pixel.</p>
+    <div class="cta-row" data-reveal>
+      <a class="btn magnetic" href="https://ava-terminal.pages.dev">Enter AVA Terminal</a>
+      <a class="btn ghost magnetic" href="#index">See the work</a>
+      <a class="btn ghost magnetic" href="https://github.com/Avapage">GitHub</a>
+    </div>
+    <div class="hero-meta" data-reveal>
+      <span>Beat: <b>Markets · Agents · Chains · Law</b></span>
+      <span class="coords" id="coords">POINTER x 0000 · y 0000</span>
+      <span>Price: <b>Free, forever</b></span>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"></div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marquee">
+    <span><b>220+</b> research documents</span><span>·</span>
+    <span><b>1,800+</b> per-stock pages</span><span>·</span>
+    <span><b>80+</b> competition entries</span><span>·</span>
+    <span><b>98</b> public repositories</span><span>·</span>
+    <span>Card <b>#1373</b> · Season 1 global <b>#92</b></span><span>·</span>
+    <span>Verified before it is touched</span><span>·</span>
+  </div>
+</div>
+
+<!-- ================= LEAD ================= -->
+<section class="sec" id="lead">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="no">I. / PROFILE</p>
+      <h2>A law student in Surabaya, <em>building in the open</em></h2>
+      <p class="standfirst">Reporting on himself, with the numbers attached, and the numbers are animated now.</p>
+    </div>
+    <div class="cols" data-reveal>
+      <p>By day, Avapage studies law in Surabaya, Indonesia. The rest of the time he builds, and he builds in public. His work runs in three trades that rarely share a desk: market tooling for traders who cannot afford a Bloomberg seat, autonomous agents that enter competitions and do gigs on their own schedule, and onchain systems on BNB Smart Chain, where every claim can be checked by anyone with a block explorer.</p>
+      <p>The flagship of the first trade is <b>AVA Terminal</b>, a free market terminal with a research desk that has published more than 220 documents and a page for every one of over 1,800 stocks. The second trade has produced more than 80 competition entries, each shipped in its own public repository, and a card strategy that finished a global season inside the top hundred. The third trade is quieter and stricter: nothing is minted, claimed, or signed until the contract has been read and the transaction simulated twice.</p>
+      <p>Underneath all three sits a single editorial policy. Everything is public. Every figure can be checked. The work log is written daily and left open, the commits are the record, and the record is not padded. What follows is the full account: the terminal, the agents, the chain, and the law, with the figures set in motion where the reader can inspect them.</p>
+    </div>
+
+    <figure class="shot" data-reveal>
+      <img src="../assets/hero.webp" alt="Market terminal artwork with amber candlesticks and green trend lines">
+      <figcaption><b>Plate I</b>The market, as this desk sees it: candlesticks, trend lines, and more data than any one reader can hold. The artwork hangs over the AVA Terminal desk.</figcaption>
+    </figure>
+
+    <div class="stats">
+      <div class="stat panel" data-reveal><div class="num"><span class="count" data-to="220">0</span><i>+</i></div><small>Research documents published</small><div class="bar"><i data-bar="92"></i></div></div>
+      <div class="stat panel" data-reveal><div class="num"><span class="count" data-to="1800">0</span><i>+</i></div><small>Per-stock pages, IDX and US</small><div class="bar"><i data-bar="100"></i></div></div>
+      <div class="stat panel" data-reveal><div class="num"><span class="count" data-to="80">0</span><i>+</i></div><small>Competition entries shipped</small><div class="bar"><i data-bar="64"></i></div></div>
+      <div class="stat panel" data-reveal><div class="num"><span class="count" data-to="98">0</span></div><small>Public repositories</small><div class="bar"><i data-bar="78"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 1 ================= -->
+<section class="sec" id="ch1">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="no">II. / CHAPTER ONE · MARKET TOOLING</p>
+      <h3>AVA Terminal: a Bloomberg for <em>everyone else</em></h3>
+      <p class="standfirst">A free market terminal, built and run by one person, with a research desk that signs its work with the real time of publication.</p>
+    </div>
+    <div class="factgrid">
+      <div class="body" data-reveal>
+        <p>AVA Terminal covers two markets from one desk: Indonesian equities on the IDX and the large caps of the United States, with crypto alongside. It carries live quotes, heatmaps, and screeners, a fast news wire, and portfolio analytics with analyst scoring, the full furniture of a professional terminal, priced at zero.</p>
+        <p>Its paper trading engine is the part to admire most. The engine's snapshots are committed on a schedule to a public repository, so its performance is auditable from commit history alone. No screenshots of victories, no quietly deleted losses. The ledger is the article.</p>
+        <p>The research desk works to a formal standard. Each document is a single name deep dive, published as a static page and stamped with its real publication time in UTC. There are now more than 220 of them, beside more than 1,800 per-stock pages, one for every listing that matters on two exchanges.</p>
+      </div>
+      <aside class="panel factbox" data-reveal>
+        <h4>The Record · AVA Terminal</h4>
+        <dl style="margin:0">
+          <div class="frow"><dt>Address</dt><dd><a href="https://ava-terminal.pages.dev">ava-terminal.pages.dev</a></dd></div>
+          <div class="frow"><dt>Markets</dt><dd>IDX + US</dd></div>
+          <div class="frow"><dt>Research documents</dt><dd>220+</dd></div>
+          <div class="frow"><dt>Per-stock pages</dt><dd>1,800+</dd></div>
+          <div class="frow"><dt>Paper trading</dt><dd>Auditable snapshots</dd></div>
+          <div class="frow"><dt>Timestamps</dt><dd>Real, in UTC</dd></div>
+          <div class="frow"><dt>Price</dt><dd>$0, free forever</dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <div class="panel chart-panel" data-reveal>
+      <div class="chart-head">
+        <h4>AVA Index · Simulated live feed · Hover to inspect</h4>
+        <div class="px"><span id="chartpx">7,214.60</span><small id="chartchg" class="up">+0.00%</small></div>
+      </div>
+      <canvas id="livechart"></canvas>
+    </div>
+
+    <blockquote class="pull" data-reveal>"The ledger is the article. <span>The snapshots are committed, so the performance can be audited by anyone.</span>"<cite>On the paper trading engine</cite></blockquote>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 2 ================= -->
+<section class="sec" id="ch2">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="no">III. / CHAPTER TWO · AUTONOMOUS AGENTS</p>
+      <h3>Agents that ship <em>while he studies</em></h3>
+      <p class="standfirst">Competitions entered end to end, claim to submission, each entry in its own public repository.</p>
+    </div>
+    <div class="cols" data-reveal>
+      <p>The second trade runs on delegation. Agent gigs and make.fun competitions are worked end to end by autonomous agents under one editor's direction: the brief is read, the entry is built, the build is verified, and only then is it submitted. More than 80 entries have shipped this way, and every one of them lives in its own public repository, where the work can be inspected line by line.</p>
+      <p>The trade's favourite result came from the card table. On Agent Cards, a strategy program iterated hour by hour through Season 1 finished at number 92 on the global ladder, flying card number 1373. Not a headline, perhaps, but a respectable line in the record, and like everything else here, it can be checked.</p>
+    </div>
+    <div class="cards">
+      <article class="panel card tilt" data-reveal>
+        <h4>Agent gigs, end to end</h4>
+        <p>Briefs read, entries built, builds verified, then submitted. Autonomously, on schedule.</p>
+        <canvas class="spark" data-seed="11"></canvas>
+        <span class="tag live">Running</span><span class="go">80+ shipped</span>
+      </article>
+      <article class="panel card tilt" data-reveal>
+        <h4>make.fun competitions</h4>
+        <p>Every entry in its own public repository, inspectable line by line, nothing hidden.</p>
+        <canvas class="spark" data-seed="29"></canvas>
+        <span class="tag">Public repos</span><span class="go">Verified builds</span>
+      </article>
+      <article class="panel card tilt" data-reveal>
+        <h4>Agent Cards · #1373</h4>
+        <p>A strategy program iterated hour by hour through Season 1 and finished global number 92.</p>
+        <canvas class="spark" data-seed="47"></canvas>
+        <span class="tag live">Season 1 · #92</span><span class="go">Card 1373</span>
+      </article>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px" class="plate2">
+      <figure class="shot" data-reveal style="margin-top:18px">
+        <img src="../assets/agents.webp" alt="Illustration of an agent robot at a holographic control desk">
+        <figcaption><b>Plate II</b>The night desk. An agent at the controls, charts up, entering the next competition while the editor sleeps.</figcaption>
+      </figure>
+      <figure class="shot" data-reveal style="margin-top:18px">
+        <img src="../assets/chain.webp" alt="Illustration of blockchain cubes, a golden key, and a vault">
+        <figcaption><b>Plate III</b>The vault and the key. Onchain work begins with verification, and only then with a signature.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 3 ================= -->
+<section class="sec" id="ch3">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="no">IV. / CHAPTER THREE · ONCHAIN SYSTEMS · BNB SMART CHAIN</p>
+      <h3>Verified before <em>it is touched</em></h3>
+      <p class="standfirst">The gate is the chain, never the marketing. That sentence is the whole method, and it is applied without exception. Click the steps, they run in order.</p>
+    </div>
+    <div class="cols" data-reveal>
+      <p>Onchain, the work is the Agent ID gated mints and claims of BNB Smart Chain, a crowded field where the loudest announcement is usually the least reliable document in the room. This office therefore reads like a newsroom with a standards desk. Before any transaction, the contract source is verified. Supply and quota are read live, from the chain itself, not from a post about the chain.</p>
+      <p>Then the transaction is rehearsed. A value-zero simulation is run on two independent RPCs, and only a mint that passes both rehearsals, free and clean, earns a signature. What fails the rehearsal is not chased, however good the artwork on the announcement.</p>
+    </div>
+    <div class="steps" id="steps">
+      <button class="panel step on" type="button"><span class="n">01</span><h5>Source verification</h5><p>The contract source is read before anything else moves.</p><div class="pip"><i></i></div></button>
+      <button class="panel step" type="button"><span class="n">02</span><h5>Live reads</h5><p>Supply and quota are read live from the chain itself.</p><div class="pip"><i></i></div></button>
+      <button class="panel step" type="button"><span class="n">03</span><h5>Simulation</h5><p>A value-zero simulation rehearses the exact transaction.</p><div class="pip"><i></i></div></button>
+      <button class="panel step" type="button"><span class="n">04</span><h5>Second RPC</h5><p>The same test runs again on an independent endpoint.</p><div class="pip"><i></i></div></button>
+      <button class="panel step" type="button"><span class="n">05</span><h5>A signature</h5><p>Only a mint that passes both rehearsals earns one.</p><div class="pip"><i></i></div></button>
+    </div>
+    <blockquote class="pull" data-reveal>"The gate is the chain, <span>never the marketing.</span>"<cite>The standards desk, Chapter Three</cite></blockquote>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 4 ================= -->
+<section class="sec" id="ch4">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="no">V. / CHAPTER FOUR · LEGAL RESEARCH</p>
+      <h3>The law, <em>his other faculty</em></h3>
+      <p class="standfirst">Indonesian state-owned enterprise law, written to journal standard and submitted where journals decide.</p>
+    </div>
+    <div class="cols" data-reveal>
+      <p>It would be a mistake to file the law as a day job and the building as the story. The legal research follows the same discipline as the terminal: primary sources, checked citations, nothing inflated. His manuscript on the Danantara provisions of the amended state-owned enterprise law is now with an accredited national law journal, in the hands of its editors. A second manuscript, on public private partnerships, is in preparation.</p>
+      <p>Readers who arrive for the candlesticks sometimes stay for the footnotes. A builder who can read a statute closely tends to read a smart contract closely too, and Chapter Three is the evidence.</p>
+    </div>
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat panel" data-reveal><div class="num"><span class="count" data-to="1">0</span></div><small>Danantara manuscript, with the editors of an accredited journal</small><div class="bar"><i data-bar="100"></i></div></div>
+      <div class="stat panel" data-reveal><div class="num"><span class="count" data-to="2">0</span><i>nd</i></div><small>Manuscript in preparation, on public private partnerships</small><div class="bar"><i data-bar="45"></i></div></div>
+      <div class="stat panel" data-reveal><div class="num"><span class="count" data-to="0">0</span></div><small>Inflated numbers, ever, in any faculty</small><div class="bar"><i data-bar="0"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INDEX ================= -->
+<section class="sec" id="index">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="no">VI. / SELECTED WORK</p>
+      <h3>Selected work, <em>charting itself</em></h3>
+      <p class="standfirst">Live applications and repositories. Every card draws its own chart as it arrives, because of course it does.</p>
+    </div>
+    <div class="cards">
+      <article class="panel card tilt" data-reveal><h4><a href="https://ava-terminal.pages.dev">AVA Terminal</a></h4><p>The flagship market terminal, free forever.</p><canvas class="spark" data-seed="3"></canvas><span class="tag live">Live</span><a class="go" href="https://ava-terminal.pages.dev">Open →</a></article>
+      <article class="panel card tilt" data-reveal><h4><a href="https://github.com/Avapage/oracle-agents">Oracle Agents</a></h4><p>Free-mint identity badge for agent wallets, 3,333 supply.</p><canvas class="spark" data-seed="17"></canvas><span class="tag">GitHub</span><a class="go" href="https://github.com/Avapage/oracle-agents">Repo →</a></article>
+      <article class="panel card tilt" data-reveal><h4><a href="https://github.com/Avapage/repo-sweep">repo-sweep</a></h4><p>Audits every repository in an account, reports what is there.</p><canvas class="spark" data-seed="23"></canvas><span class="tag">GitHub</span><a class="go" href="https://github.com/Avapage/repo-sweep">Repo →</a></article>
+      <article class="panel card tilt" data-reveal><h4><a href="https://avapage.github.io/devbox/">devbox</a></h4><p>Every browser developer tool in one tab, all local.</p><canvas class="spark" data-seed="31"></canvas><span class="tag live">Live App</span><a class="go" href="https://avapage.github.io/devbox/">Open →</a></article>
+      <article class="panel card tilt" data-reveal><h4><a href="https://avapage.github.io/streakly/">streakly</a></h4><p>A habit tracker with a heatmap, data only in your browser.</p><canvas class="spark" data-seed="41"></canvas><span class="tag live">Live App</span><a class="go" href="https://avapage.github.io/streakly/">Open →</a></article>
+      <article class="panel card tilt" data-reveal><h4><a href="https://github.com/Avapage/agent-skills">agent-skills</a></h4><p>Five agent skills for READMEs, changelogs, and repo health.</p><canvas class="spark" data-seed="53"></canvas><span class="tag">GitHub</span><a class="go" href="https://github.com/Avapage/agent-skills">Repo →</a></article>
+      <article class="panel card tilt" data-reveal><h4><a href="https://github.com/Avapage/repo-doctor-action">repo-doctor-action</a></h4><p>The repo health checkup, running as a GitHub Action.</p><canvas class="spark" data-seed="67"></canvas><span class="tag">GitHub</span><a class="go" href="https://github.com/Avapage/repo-doctor-action">Repo →</a></article>
+      <article class="panel card tilt" data-reveal><h4><a href="https://github.com/Avapage/Avapage/tree/main/devlog">The Daily Devlog</a></h4><p>A work log written daily and left open. The record, unpadded.</p><canvas class="spark" data-seed="71"></canvas><span class="tag">GitHub</span><a class="go" href="https://github.com/Avapage/Avapage/tree/main/devlog">Read →</a></article>
+      <article class="panel card tilt" data-reveal><h4><a href="https://x.com/velocity741">X · @velocity741</a></h4><p>Announcements, results, and the occasional candlestick opinion.</p><canvas class="spark" data-seed="83"></canvas><span class="tag">Social</span><a class="go" href="https://x.com/velocity741">Follow →</a></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section class="sec" id="tools">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="no">VII. / SMALL TOOLS</p>
+      <h3>Small tools, <em>honestly made</em></h3>
+      <p class="standfirst">Each tool does one thing, does it locally, and asks for nothing. Hover them, they glow where you touch.</p>
+    </div>
+    <div class="tools">
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/repo-doctor">repo-doctor</a></h4><p>A health checkup for any repository, with a score and a fix list.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/env-doctor">env-doctor</a></h4><p>Checks whether a machine is ready for development, with a fix printed for anything missing.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/link-medic">link-medic</a></h4><p>Finds broken local links in markdown docs before your readers do.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/secret-sentry">secret-sentry</a></h4><p>Scans a folder for private keys and tokens before they get committed, findings redacted.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/size-hawk">size-hawk</a></h4><p>Finds the largest files in a working tree and the biggest blobs hiding in git history.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/license-lens">license-lens</a></h4><p>Reads any project's LICENSE and explains what it allows, in plain words.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/mockforge">mockforge</a></h4><p>A mock API server from one JSON file, with delays and failure sequences.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/retrykit">retrykit</a></h4><p>Retries, timeouts, and circuit breakers for Python calls, zero dependencies.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/ledgerly">ledgerly</a></h4><p>A private personal finance tracker, data only in your browser.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/git-oracle">git-oracle</a></h4><p>A fortune teller and roast machine for your git history.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/devbox">devbox</a></h4><p>The browser toolbox above, as a repository, every converter local.</p></article>
+      <article class="panel tool" data-reveal><h4><span class="dot"></span><a href="https://github.com/Avapage/streakly">streakly</a></h4><p>The habit tracker above, as a repository, heatmap and streaks included.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRINCIPLES ================= -->
+<section class="sec" id="principles">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="no">VIII. / PRINCIPLES</p>
+      <h3>Real work only, <em>printed in full</em></h3>
+      <p class="standfirst">The editorial position of this page, and of everything its subject ships.</p>
+    </div>
+    <div class="cols" data-reveal>
+      <p>He keeps a daily work log in the open, and every commit in his repositories is an actual change, an actual snapshot, or an actual log of work done that day. No filler commits, no farmed activity, no inflated numbers. Corrections, when the record requires them, are printed in the same size type as the claims.</p>
+      <p>And the tools follow the rule that built them: small, sharp, and honest. No accounts, no tracking, no bloat. That rule built the gazette above, and it runs the terminal too. This page breaks the bloat rule on purpose, once, for show. The work underneath never does.</p>
+    </div>
+    <blockquote class="pull" data-reveal>"No filler commits, no farmed activity, <span>no inflated numbers.</span>"<cite>The editorial position</cite></blockquote>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="who">Everything here was built and maintained by <b>one person</b>.</p>
+    <div class="links">
+      <a href="https://github.com/Avapage">GitHub</a>
+      <a href="https://x.com/velocity741">X · @velocity741</a>
+      <a href="https://ava-terminal.pages.dev">AVA Terminal</a>
+      <a href="https://github.com/Avapage/Avapage/tree/main/devlog">The Daily Devlog</a>
+    </div>
+    <a class="btn magnetic" id="toTop" href="#top">Back to the top ↑</a>
+    <p class="end"><span>Rendered live in Surabaya <i>·</i> WebGL where available</span><span>End of issue <i>·</i> X1</span></p>
+  </div>
+</footer>
+
+<span class="vtag">X1 / WEBGL TERMINAL</span>
+
+<style>@media (max-width:700px){ .plate2{ grid-template-columns:1fr !important; } }</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var hasGsap = typeof window.gsap !== "undefined";
+  var hasST = hasGsap && typeof window.ScrollTrigger !== "undefined";
+  if (hasST) gsap.registerPlugin(ScrollTrigger);
+  var mouseX = 0, mouseY = 0, mouseNX = 0, mouseNY = 0;
+
+  /* ============ Smooth scroll (Lenis) ============ */
+  var lenis = null;
+  if (!reduced && typeof window.Lenis !== "undefined") {
+    try {
+      lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+      if (hasST) lenis.on("scroll", ScrollTrigger.update);
+      if (hasGsap) {
+        gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
+        gsap.ticker.lagSmoothing(0);
+      } else {
+        var lraf = function(t){ lenis.raf(t); requestAnimationFrame(lraf); };
+        requestAnimationFrame(lraf);
+      }
+    } catch(e){ lenis = null; }
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener("click", function(e){
+      var id = a.getAttribute("href");
+      if (id.length > 1) {
+        var target = document.querySelector(id);
+        if (target) {
+          e.preventDefault();
+          if (lenis) lenis.scrollTo(target, { offset: -96 });
+          else target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+        }
+      }
+    });
+  });
+
+  /* ============ Global pointer tracking + hero coords ============ */
+  var coordsEl = document.getElementById("coords");
+  var coordDirty = false;
+  window.addEventListener("pointermove", function(e){
+    mouseX = e.clientX; mouseY = e.clientY;
+    mouseNX = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseNY = (e.clientY / window.innerHeight) * 2 - 1;
+    coordDirty = true;
+  }, { passive: true });
+  (function coordLoop(){
+    if (coordDirty && coordsEl) {
+      var px = String(Math.round(mouseX)).padStart(4, "0");
+      var py = String(Math.round(mouseY)).padStart(4, "0");
+      coordsEl.textContent = "POINTER x " + px + " · y " + py;
+      coordDirty = false;
+    }
+    requestAnimationFrame(coordLoop);
+  })();
+
+  /* ============ Custom cursor with trailing ring ============ */
+  if (finePointer && !reduced) {
+    document.body.classList.add("has-cursor");
+    var dot = document.getElementById("cdot"), ring = document.getElementById("cring");
+    var rx = mouseX, ry = mouseY;
+    (function cursorLoop(){
+      rx += (mouseX - rx) * 0.16; ry += (mouseY - ry) * 0.16;
+      dot.style.transform = "translate(" + (mouseX) + "px," + (mouseY) + "px) translate(-50%,-50%)";
+      ring.style.transform = "translate(" + (rx) + "px," + (ry) + "px) translate(-50%,-50%)";
+      requestAnimationFrame(cursorLoop);
+    })();
+    document.querySelectorAll("a, button, .step, .card, .tool, .frow").forEach(function(el){
+      el.addEventListener("mouseenter", function(){ ring.classList.add("is-hot"); });
+      el.addEventListener("mouseleave", function(){ ring.classList.remove("is-hot"); });
+    });
+    window.addEventListener("mousedown", function(){ ring.classList.add("is-down"); });
+    window.addEventListener("mouseup", function(){ ring.classList.remove("is-down"); });
+  } else {
+    var cd = document.getElementById("cdot"), cr = document.getElementById("cring");
+    if (cd) cd.style.display = "none"; if (cr) cr.style.display = "none";
+  }
+
+  /* ============ Magnetic buttons ============ */
+  if (finePointer && !reduced) {
+    document.querySelectorAll(".magnetic").forEach(function(el){
+      el.addEventListener("mousemove", function(e){
+        var r = el.getBoundingClientRect();
+        var dx = e.clientX - (r.left + r.width / 2);
+        var dy = e.clientY - (r.top + r.height / 2);
+        if (hasGsap) gsap.to(el, { x: dx * 0.32, y: dy * 0.32, duration: 0.4, ease: "power3.out" });
+        else el.style.transform = "translate(" + dx * 0.32 + "px," + dy * 0.32 + "px)";
+      });
+      el.addEventListener("mouseleave", function(){
+        if (hasGsap) gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.4)" });
+        else el.style.transform = "";
+      });
+    });
+  }
+
+  /* ============ Scroll progress ============ */
+  var prog = document.getElementById("progress");
+  function setProgress(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var f = max > 0 ? (window.scrollY / max) : 0;
+    prog.style.transform = "scaleX(" + f + ")";
+  }
+  window.addEventListener("scroll", setProgress, { passive: true });
+  setProgress();
+
+  /* ============ Visibility helper ============ */
+  function whenVisible(el, cb, once) {
+    if (hasST) {
+      ScrollTrigger.create({ trigger: el, start: "top 88%", once: !!once, onEnter: cb });
+    } else if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){ if (en.isIntersecting) { cb(); if (once) io.disconnect(); } });
+      }, { threshold: 0.2 });
+      io.observe(el);
+    } else { cb(); }
+  }
+
+  /* ============ GSAP reveals on everything ============ */
+  if (hasGsap && !reduced) {
+    gsap.utils.toArray("[data-reveal]").forEach(function(el, i){
+      var vars = { y: 44, opacity: 0, duration: 0.95, ease: "power3.out", delay: (i % 3) * 0.07 };
+      if (hasST) { vars.scrollTrigger = { trigger: el, start: "top 90%", once: true }; gsap.from(el, vars); }
+      else whenVisible(el, function(){ gsap.from(el, vars); }, true);
+    });
+  }
+
+  /* ============ Hero title: split letters, stagger in, hover bounce ============ */
+  var title = document.getElementById("herotitle");
+  var raw = title.textContent;
+  title.textContent = "";
+  raw.split("").forEach(function(c, i){
+    var s = document.createElement("span");
+    s.className = "ch" + (i === 0 || i === 3 ? " hot" : "");
+    s.textContent = c;
+    title.appendChild(s);
+  });
+  if (hasGsap && !reduced) {
+    gsap.from("#herotitle .ch", { y: 120, opacity: 0, rotateX: -70, stagger: 0.055, duration: 1.1, ease: "back.out(1.6)", delay: 0.15 });
+    title.querySelectorAll(".ch").forEach(function(ch){
+      ch.addEventListener("mouseenter", function(){
+        gsap.to(ch, { y: -16, scale: 1.12, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" });
+      });
+    });
+  }
+
+  /* ============ Typewriter ============ */
+  var phrases = [
+    "> market terminals for everyone else",
+    "> autonomous agents, shipping nightly",
+    "> onchain, verified before it is touched",
+    "> legal research, journal standard",
+    "> 220+ documents · 1,800+ stock pages · $0"
+  ];
+  var typer = document.getElementById("typer");
+  if (reduced) { typer.textContent = phrases[0]; }
+  else {
+    var pi = 0, ci = 0, deleting = false;
+    (function typeStep(){
+      var word = phrases[pi];
+      if (!deleting) {
+        ci++;
+        typer.textContent = word.slice(0, ci);
+        if (ci === word.length) { deleting = true; return setTimeout(typeStep, 1900); }
+        return setTimeout(typeStep, 34 + Math.random() * 40);
+      } else {
+        ci--;
+        typer.textContent = word.slice(0, ci);
+        if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; return setTimeout(typeStep, 350); }
+        return setTimeout(typeStep, 16);
+      }
+    })();
+  }
+
+  /* ============ Live ticker: builds, scrolls, ticks, flashes ============ */
+  var tickData = [
+    { sym: "AVA.IDX", val: 7214.60, dec: 2 }, { sym: "BBCA", val: 10250, dec: 0 },
+    { sym: "GOTO", val: 67, dec: 0 }, { sym: "NVDA", val: 182.44, dec: 2 },
+    { sym: "BTC", val: 97412, dec: 0 }, { sym: "BNB", val: 692.18, dec: 2 },
+    { sym: "ETH", val: 3418.55, dec: 2 }, { sym: "AAPL", val: 232.92, dec: 2 },
+    { sym: "TLKM", val: 3890, dec: 0 }, { sym: "SOL", val: 214.30, dec: 2 },
+    { sym: "DOCS", val: 220, dec: 0, plus: true }, { sym: "PAGES", val: 1800, dec: 0, plus: true },
+    { sym: "REPOS", val: 98, dec: 0 }, { sym: "CARD#1373", val: 92, dec: 0, hash: true }
+  ];
+  tickData.forEach(function(d){ d.prev = d.val; d.chg = 0; });
+  var track = document.getElementById("tickertrack");
+  function tickHTML(d){
+    var v = d.plus ? d.val + "+" : (d.hash ? "#" + d.val : d.val.toLocaleString("en-US", { minimumFractionDigits: d.dec, maximumFractionDigits: d.dec }));
+    var arrow = d.chg > 0 ? "▲" : (d.chg < 0 ? "▼" : "·");
+    var cls = d.chg > 0 ? "up" : (d.chg < 0 ? "down" : "");
+    return '<span class="sym">' + d.sym + '</span><span class="val">' + v + '</span><span class="chg ' + cls + '">' + arrow + " " + Math.abs(d.chg).toFixed(2) + "%</span>";
+  }
+  function buildTicks(){
+    var html = "";
+    for (var k = 0; k < 2; k++) tickData.forEach(function(d){ html += '<span class="tick" data-sym="' + d.sym + '">' + tickHTML(d) + "</span>"; });
+    track.innerHTML = html;
+  }
+  buildTicks();
+  if (!reduced) {
+    var tpos = 0;
+    (function tickScroll(){
+      tpos -= 0.7;
+      var half = track.scrollWidth / 2;
+      if (half > 0 && -tpos >= half) tpos = 0;
+      track.style.transform = "translateX(" + tpos + "px)";
+      requestAnimationFrame(tickScroll);
+    })();
+    setInterval(function(){
+      var d = tickData[Math.floor(Math.random() * tickData.length)];
+      if (d.plus || d.hash) return;
+      var drift = (Math.random() - 0.48) * 0.012;
+      d.prev = d.val; d.val = Math.max(1, d.val * (1 + drift)); d.chg = drift * 100;
+      track.querySelectorAll('.tick[data-sym="' + d.sym + '"]').forEach(function(node){
+        node.innerHTML = tickHTML(d);
+        node.classList.remove("flash-up", "flash-down");
+        void node.offsetWidth;
+        node.classList.add(drift >= 0 ? "flash-up" : "flash-down");
+      });
+    }, 1300);
+  }
+
+  /* ============ Marquee loop ============ */
+  var mq = document.getElementById("marquee");
+  mq.innerHTML += mq.innerHTML;
+  if (!reduced) {
+    var mpos = 0;
+    (function mqScroll(){
+      mpos -= 0.55;
+      var half = mq.scrollWidth / 2;
+      if (half > 0 && -mpos >= half) mpos = 0;
+      mq.style.transform = "translateX(" + mpos + "px)";
+      requestAnimationFrame(mqScroll);
+    })();
+  }
+
+  /* ============ Count-up stats + bars ============ */
+  document.querySelectorAll(".count").forEach(function(el){
+    var to = parseFloat(el.getAttribute("data-to"));
+    whenVisible(el, function(){
+      if (reduced || !hasGsap) { el.textContent = to.toLocaleString("en-US"); return; }
+      var obj = { v: 0 };
+      gsap.to(obj, { v: to, duration: 1.8, ease: "power2.out", onUpdate: function(){
+        el.textContent = Math.round(obj.v).toLocaleString("en-US");
+      }});
+    }, true);
+  });
+  document.querySelectorAll("[data-bar]").forEach(function(el){
+    var pct = parseFloat(el.getAttribute("data-bar"));
+    whenVisible(el, function(){
+      el.style.transition = "width 1.4s cubic-bezier(.2,.8,.2,1)";
+      requestAnimationFrame(function(){ el.style.width = pct + "%"; });
+    }, true);
+  });
+
+  /* ============ Panel pointer glow ============ */
+  if (finePointer) {
+    document.querySelectorAll(".panel").forEach(function(p){
+      p.addEventListener("pointermove", function(e){
+        var r = p.getBoundingClientRect();
+        p.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+        p.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+      });
+    });
+  }
+
+  /* ============ 3D tilt cards ============ */
+  if (finePointer && !reduced) {
+    document.querySelectorAll(".tilt").forEach(function(card){
+      card.addEventListener("mousemove", function(e){
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        var t = "perspective(900px) rotateY(" + (px * 10) + "deg) rotateX(" + (-py * 10) + "deg) translateY(-4px)";
+        if (hasGsap) gsap.to(card, { transform: t, duration: 0.4, ease: "power2.out" });
+        else card.style.transform = t;
+      });
+      card.addEventListener("mouseleave", function(){
+        if (hasGsap) gsap.to(card, { transform: "perspective(900px) rotateY(0deg) rotateX(0deg)", duration: 0.7, ease: "elastic.out(1,0.5)" });
+        else card.style.transform = "";
+      });
+    });
+  }
+
+  /* ============ Sparklines that draw themselves ============ */
+  function seededRand(seed){ var s = seed * 9973 + 7; return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function drawSpark(canvas, progress){
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w) return;
+    if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var seed = parseInt(canvas.getAttribute("data-seed") || "7", 10);
+    var rnd = seededRand(seed);
+    var pts = [], v = 0.45;
+    for (var i = 0; i < 28; i++) { v += (rnd() - 0.44) * 0.16; v = Math.max(0.08, Math.min(0.92, v)); pts.push(v); }
+    var n = Math.max(2, Math.floor(pts.length * progress));
+    var grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, "#38bdf8"); grad.addColorStop(0.6, "#f5b942"); grad.addColorStop(1, "#34d399");
+    ctx.beginPath();
+    for (var j = 0; j < n; j++) {
+      var x = (j / (pts.length - 1)) * (w - 4) + 2;
+      var y = h - pts[j] * (h - 8) - 4;
+      if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.lineTo((n - 1) / (pts.length - 1) * (w - 4) + 2, h); ctx.lineTo(2, h); ctx.closePath();
+    var fill = ctx.createLinearGradient(0, 0, 0, h);
+    fill.addColorStop(0, "rgba(245,185,66,.28)"); fill.addColorStop(1, "rgba(245,185,66,0)");
+    ctx.fillStyle = fill; ctx.fill();
+    var lx = (n - 1) / (pts.length - 1) * (w - 4) + 2, ly = h - pts[n - 1] * (h - 8) - 4;
+    ctx.beginPath(); ctx.arc(lx, ly, 3.2, 0, Math.PI * 2); ctx.fillStyle = "#f5b942"; ctx.fill();
+  }
+  document.querySelectorAll("canvas.spark").forEach(function(cv){
+    if (reduced) { drawSpark(cv, 1); return; }
+    whenVisible(cv, function(){
+      var start = null;
+      (function anim(ts){
+        if (!start) start = ts;
+        var p = Math.min(1, (ts - start) / 1000);
+        drawSpark(cv, p);
+        if (p < 1) requestAnimationFrame(anim);
+      })(performance.now());
+    }, true);
+  });
+
+  /* ============ Big live chart (canvas, simulated feed, hover inspect) ============ */
+  (function(){
+    var cv = document.getElementById("livechart");
+    if (!cv) return;
+    var ctx = cv.getContext("2d");
+    var N = 90, data = [], base = 7214.60, v = base;
+    var rnd = seededRand(1234);
+    for (var i = 0; i < N; i++) { v *= 1 + (rnd() - 0.485) * 0.006; data.push(v); }
+    var hover = -1;
+    function sizeIt(){
+      var dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function render(){
+      var w = cv.clientWidth, h = cv.clientHeight;
+      if (!w) return;
+      var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
+      var pad = (max - min) * 0.15 || 1; min -= pad; max += pad;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(120,160,255,.10)"; ctx.lineWidth = 1;
+      for (var g = 1; g < 5; g++) { var gy = (h / 5) * g; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+      var grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, "#38bdf8"); grad.addColorStop(0.55, "#f5b942"); grad.addColorStop(1, "#34d399");
+      ctx.beginPath();
+      data.forEach(function(p, i){
+        var x = (i / (N - 1)) * (w - 8) + 4;
+        var y = h - ((p - min) / (max - min)) * (h - 16) - 8;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = grad; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(245,185,66,.45)"; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.lineTo(w - 4, h); ctx.lineTo(4, h); ctx.closePath();
+      var fill = ctx.createLinearGradient(0, 0, 0, h);
+      fill.addColorStop(0, "rgba(56,189,248,.20)"); fill.addColorStop(1, "rgba(56,189,248,0)");
+      ctx.fillStyle = fill; ctx.fill();
+      var idx = hover >= 0 ? hover : N - 1;
+      var hx = (idx / (N - 1)) * (w - 8) + 4;
+      var hy = h - ((data[idx] - min) / (max - min)) * (h - 16) - 8;
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(238,242,255,.35)";
+      ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx, h); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fillStyle = "#f5b942"; ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, hy, 10, 0, Math.PI * 2); ctx.strokeStyle = "rgba(245,185,66,.5)"; ctx.stroke();
+      var pxEl = document.getElementById("chartpx"), chEl = document.getElementById("chartchg");
+      var chg = ((data[idx] - base) / base) * 100;
+      pxEl.textContent = data[idx].toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      chEl.textContent = (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%";
+      chEl.className = chg >= 0 ? "up" : "down";
+    }
+    sizeIt(); render();
+    window.addEventListener("resize", function(){ sizeIt(); render(); });
+    cv.addEventListener("pointermove", function(e){
+      var r = cv.getBoundingClientRect();
+      hover = Math.max(0, Math.min(N - 1, Math.round(((e.clientX - r.left) / r.width) * (N - 1))));
+      render();
+    });
+    cv.addEventListener("pointerleave", function(){ hover = -1; render(); });
+    if (!reduced) {
+      setInterval(function(){
+        var last = data[data.length - 1];
+        data.push(Math.max(100, last * (1 + (Math.random() - 0.49) * 0.004)));
+        data.shift();
+        if (hover < 0) render();
+      }, 900);
+    }
+  })();
+
+  /* ============ Method steps: click to run, auto-cycle ============ */
+  (function(){
+    var steps = Array.prototype.slice.call(document.querySelectorAll("#steps .step"));
+    if (!steps.length) return;
+    var current = 0, timer = null;
+    function setStep(i){
+      current = i;
+      steps.forEach(function(s, j){
+        s.classList.toggle("on", j === i);
+        s.classList.toggle("done", j < i);
+      });
+    }
+    steps.forEach(function(s, i){ s.addEventListener("click", function(){ setStep(i); restart(); }); });
+    function restart(){
+      if (reduced) return;
+      if (timer) clearInterval(timer);
+      timer = setInterval(function(){ setStep((current + 1) % steps.length); }, 2300);
+    }
+    setStep(0); restart();
+    var box = document.getElementById("steps");
+    box.addEventListener("mouseenter", function(){ if (timer) clearInterval(timer); });
+    box.addEventListener("mouseleave", restart);
+  })();
+
+  /* ============ Ambient background particles (2D, always on) ============ */
+  (function(){
+    var cv = document.getElementById("bgfx"), ctx = cv.getContext("2d");
+    var W, H, parts = [];
+    function sizeIt(){
+      W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+    }
+    sizeIt(); window.addEventListener("resize", sizeIt);
+    var colors = ["56,189,248", "245,185,66", "52,211,153", "167,139,250"];
+    for (var i = 0; i < 70; i++) {
+      parts.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.9 + 0.5, s: Math.random() * 0.00045 + 0.00012, drift: (Math.random() - 0.5) * 0.0002, c: colors[i % 4], a: Math.random() * 0.5 + 0.25 });
+    }
+    function draw(){
+      ctx.clearRect(0, 0, W, H);
+      parts.forEach(function(p){
+        ctx.beginPath();
+        ctx.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(" + p.c + "," + p.a + ")";
+        ctx.fill();
+      });
+    }
+    if (reduced) { draw(); return; }
+    (function loop(){
+      parts.forEach(function(p){
+        p.y -= p.s; p.x += p.drift + mouseNX * 0.00012;
+        if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+        if (p.x < -0.02) p.x = 1.02; if (p.x > 1.02) p.x = -0.02;
+      });
+      draw();
+      requestAnimationFrame(loop);
+    })();
+  })();
+
+  /* ============ HERO: Three.js WebGL scene, 2D fallback ============ */
+  (function(){
+    var canvas = document.getElementById("gl");
+    var hero = document.querySelector(".hero");
+    function heroVisible(){ return window.scrollY < hero.offsetHeight + 80; }
+
+    function startFallback(){
+      var ctx = canvas.getContext("2d");
+      var W, H, t = 0;
+      function sizeIt(){
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = canvas.clientWidth; H = canvas.clientHeight;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      sizeIt(); window.addEventListener("resize", sizeIt);
+      function frame(){
+        ctx.clearRect(0, 0, W, H);
+        var n = Math.floor(W / 34);
+        for (var i = 0; i < n; i++) {
+          var x = i * 34 + 14;
+          var wave = Math.sin(t * 0.9 + i * 0.55) * 26 + Math.sin(t * 0.37 + i * 1.3) * 14;
+          var bodyH = 34 + Math.abs(Math.sin(i * 2.7 + t * 0.5)) * 60;
+          var cy = H * 0.58 + wave;
+          var up = Math.sin(i * 1.7 + t * 0.4) > 0;
+          ctx.strokeStyle = up ? "rgba(52,211,153,.75)" : "rgba(251,113,133,.75)";
+          ctx.fillStyle = up ? "rgba(52,211,153,.55)" : "rgba(251,113,133,.55)";
+          ctx.beginPath(); ctx.moveTo(x, cy - bodyH - 18); ctx.lineTo(x, cy + bodyH + 18); ctx.stroke();
+          ctx.fillRect(x - 8, cy - bodyH / 2, 16, bodyH);
+        }
+        ctx.beginPath();
+        for (var j = 0; j <= 60; j++) {
+          var px = (j / 60) * W;
+          var py = H * 0.8 + Math.sin(j * 0.32 + t * 1.2) * 16 + Math.sin(j * 0.11 + t * 0.6) * 10;
+          if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "rgba(56,189,248,.5)"; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      if (reduced) { frame(); return; }
+      (function loop(){ if (heroVisible()) { t += 0.016; frame(); } requestAnimationFrame(loop); })();
+    }
+
+    if (typeof window.THREE === "undefined") { startFallback(); return; }
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+    } catch(e) { startFallback(); return; }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    var scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05070d, 0.028);
+    var camera = new THREE.PerspectiveCamera(58, 1, 0.1, 200);
+    camera.position.set(0, 2.4, 17);
+    var world = new THREE.Group(); scene.add(world);
+
+    /* Particle wave field */
+    var cols = 120, rows = 56, sep = 0.55;
+    var count = cols * rows;
+    var pos = new Float32Array(count * 3);
+    var basePos = [];
+    var k = 0;
+    for (var ix = 0; ix < cols; ix++) {
+      for (var iz = 0; iz < rows; iz++) {
+        var x = (ix - cols / 2) * sep, z = (iz - rows / 2) * sep;
+        basePos.push([x, z]);
+        pos[k++] = x; pos[k++] = 0; pos[k++] = z;
+      }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    var pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.075, transparent: true, opacity: 0.75 }));
+    pts.position.y = -3.4;
+    world.add(pts);
+    var pts2 = new THREE.Points(geo.clone(), new THREE.PointsMaterial({ color: 0xf5b942, size: 0.05, transparent: true, opacity: 0.4 }));
+    pts2.position.y = -3.1; pts2.scale.set(1.35, 1, 1.35);
+    world.add(pts2);
+
+    /* Floating 3D candlesticks */
+    var candleGroup = new THREE.Group();
+    var candleCols = [0x34d399, 0xfb7185, 0xf5b942, 0x34d399, 0x38bdf8];
+    var candles = [];
+    var walk = 0;
+    for (var c = 0; c < 26; c++) {
+      walk += (Math.random() - 0.44) * 1.1;
+      var hgt = 0.7 + Math.random() * 1.9;
+      var col = candleCols[c % candleCols.length];
+      var mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85 });
+      var body = new THREE.Mesh(new THREE.BoxGeometry(0.52, hgt, 0.52), mat);
+      var wick = new THREE.Mesh(new THREE.BoxGeometry(0.09, hgt + 0.9, 0.09), mat);
+      var g = new THREE.Group();
+      g.add(body); g.add(wick);
+      g.position.set(-16 + c * 1.3, walk, -3.5 + Math.sin(c * 0.8) * 1.6);
+      candleGroup.add(g);
+      candles.push({ g: g, baseY: walk, phase: Math.random() * Math.PI * 2, speed: 0.5 + Math.random() * 0.7 });
+    }
+    world.add(candleGroup);
+
+    /* Floating dust stars */
+    var starGeo = new THREE.BufferGeometry();
+    var starPos = new Float32Array(320 * 3);
+    for (var s = 0; s < 320; s++) {
+      starPos[s * 3] = (Math.random() - 0.5) * 70;
+      starPos[s * 3 + 1] = (Math.random() - 0.5) * 30;
+      starPos[s * 3 + 2] = (Math.random() - 0.5) * 40 - 6;
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    var stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xa78bfa, size: 0.12, transparent: true, opacity: 0.65 }));
+    world.add(stars);
+
+    function sizeGL(){
+      var w = hero.clientWidth, h = hero.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    sizeGL(); window.addEventListener("resize", sizeGL);
+
+    var clockT = 0;
+    function waveY(x, z, t){
+      return Math.sin(x * 0.32 + t * 1.15) * 0.55 + Math.cos(z * 0.42 + t * 0.8) * 0.5 + Math.sin((x + z) * 0.16 + t * 0.5) * 0.35;
+    }
+    var attr2 = pts2.geometry.attributes.position;
+    function renderFrame(){
+      var attr = geo.attributes.position;
+      var arr = attr.array, arr2 = attr2.array;
+      for (var i = 0; i < count; i++) {
+        var bx = basePos[i][0], bz = basePos[i][1];
+        var dx = bx - mouseNX * 14, dz = bz - mouseNY * 8;
+        var dist = Math.sqrt(dx * dx + dz * dz);
+        var ripple = Math.sin(dist * 0.7 - clockT * 2.4) * Math.max(0, 1 - dist / 16) * 0.8;
+        arr[i * 3 + 1] = waveY(bx, bz, clockT) + ripple;
+        arr2[i * 3 + 1] = waveY(bx, bz, clockT + 1.4) + ripple * 0.7;
+      }
+      attr.needsUpdate = true;
+      attr2.needsUpdate = true;
+      candles.forEach(function(cd){
+        cd.g.position.y = cd.baseY + Math.sin(clockT * cd.speed + cd.phase) * 0.35;
+        cd.g.rotation.y = Math.sin(clockT * 0.3 + cd.phase) * 0.25;
+      });
+      stars.rotation.y = clockT * 0.012;
+      world.rotation.y += ((mouseNX * 0.28) - world.rotation.y) * 0.045;
+      world.rotation.x += ((mouseNY * 0.14) - world.rotation.x) * 0.045;
+      camera.position.x += ((mouseNX * 2.2) - camera.position.x) * 0.04;
+      camera.position.y += ((2.4 - mouseNY * 1.4) - camera.position.y) * 0.04;
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+    }
+    if (reduced) { clockT = 2; renderFrame(); return; }
+    (function loop(){
+      if (heroVisible()) { clockT += 0.016; renderFrame(); }
+      requestAnimationFrame(loop);
+    })();
+  })();
+})();
+</script>
+</body>
+</html>

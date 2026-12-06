@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avapage: PLAYABLE. Market Terminals, Autonomous Agents, Onchain Systems</title>
+<meta name="description" content="The playable profile of Avapage: law student in Surabaya, builder of AVA Terminal, autonomous agents and onchain systems. Catch the candles, drag the windows, flip the cards. 220+ research documents, 80+ competition entries, 98 public repositories.">
+<style>
+  :root{
+    --bg:#070812;
+    --bg2:#0d0f22;
+    --panel:#12142c;
+    --panel2:#181b38;
+    --line:#2b2f5c;
+    --ink:#f2f3ff;
+    --soft:#b9bce0;
+    --muted:#7d81b3;
+    --green:#2ee6a8;
+    --red:#ff5470;
+    --amber:#ffb02e;
+    --cyan:#38c8ff;
+    --violet:#9d7bff;
+    --pink:#ff6ec7;
+    --hue:0deg;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px; line-height:1.6; overflow-x:hidden;
+    filter:hue-rotate(var(--hue));
+    transition:filter .8s ease;
+  }
+  body.party{ --hue:140deg; }
+  ::selection{ background:var(--green); color:#04140c; }
+  a{ color:var(--cyan); }
+  .mono{ font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace; }
+
+  #trailCanvas,#confettiCanvas{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:90; }
+  #confettiCanvas{ z-index:95; }
+
+  /* ---------- Ticker ---------- */
+  .ticker{ background:#05060f; border-bottom:1px solid var(--line); overflow:hidden; white-space:nowrap; }
+  .ticker-track{ display:inline-block; padding:8px 0; animation:tick 30s linear infinite; font-family:Consolas,monospace; font-size:12.5px; letter-spacing:1px; }
+  .ticker:hover .ticker-track{ animation-play-state:paused; }
+  .ticker b{ color:var(--ink); } .ticker .up{ color:var(--green); } .ticker .dn{ color:var(--red); } .ticker .am{ color:var(--amber); }
+  @keyframes tick{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 22px 90px; position:relative; z-index:2; }
+
+  /* ---------- Hero ---------- */
+  .hero{ position:relative; padding:54px 0 30px; min-height:640px; }
+  .hero-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:34px; align-items:start; }
+  @media (max-width:920px){ .hero-grid{ grid-template-columns:1fr; } .hero{ min-height:0; } }
+  .logo{
+    display:inline-flex; align-items:center; gap:12px; cursor:pointer; user-select:none;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 18px 10px 12px;
+  }
+  .logo .mark{
+    width:42px; height:42px; border-radius:10px; display:grid; place-items:center; font-weight:900; font-size:22px;
+    background:linear-gradient(135deg,var(--green),var(--cyan)); color:#04140c;
+  }
+  .logo b{ font-size:22px; letter-spacing:.5px; }
+  .logo small{ display:block; color:var(--muted); font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+  .logo-hint{ color:var(--muted); font-size:12px; margin:8px 2px 0; }
+  h1.mega{
+    font-size:clamp(40px,6.4vw,74px); line-height:1.02; margin:26px 0 14px; font-weight:900; letter-spacing:-1px;
+  }
+  h1.mega .grad{
+    background:linear-gradient(90deg,var(--green),var(--cyan),var(--violet),var(--pink),var(--amber),var(--green));
+    background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:flow 8s linear infinite;
+  }
+  @keyframes flow{ to{ background-position:300% 0; } }
+  .hero p.lede{ color:var(--soft); font-size:19px; max-width:560px; margin:0 0 24px; }
+  .cta-row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:26px; }
+  .btn{
+    position:relative; overflow:hidden; border:none; cursor:pointer; border-radius:999px;
+    padding:14px 26px; font-size:15.5px; font-weight:800; letter-spacing:.3px; text-decoration:none; display:inline-block;
+    transition:transform .15s ease, box-shadow .15s ease; will-change:transform;
+  }
+  .btn.primary{ background:linear-gradient(135deg,var(--green),#14b8d4); color:#03130b; box-shadow:0 8px 30px rgba(46,230,168,.35); }
+  .btn.ghost{ background:var(--panel2); color:var(--ink); border:1px solid var(--line); }
+  .btn:active{ transform:scale(.96); }
+  .ripple{ position:absolute; border-radius:50%; background:rgba(255,255,255,.55); transform:scale(0); animation:rip .6s ease-out forwards; pointer-events:none; }
+  @keyframes rip{ to{ transform:scale(4); opacity:0; } }
+  .score-strip{ display:flex; gap:12px; flex-wrap:wrap; }
+  .chip{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 16px; cursor:pointer;
+    font-family:Consolas,monospace; font-size:13px; color:var(--soft); transition:transform .15s, border-color .15s;
+  }
+  .chip:hover{ transform:translateY(-3px) rotate(-1deg); border-color:var(--amber); }
+  .chip b{ color:var(--amber); font-size:16px; }
+
+  /* ---------- Game ---------- */
+  .game-shell{
+    background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:20px;
+    padding:16px; box-shadow:0 24px 60px rgba(0,0,0,.5); position:relative;
+  }
+  .game-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .game-head h2{ margin:0; font-size:19px; letter-spacing:.4px; }
+  .game-head h2 span{ color:var(--green); }
+  .hud{ display:flex; gap:14px; font-family:Consolas,monospace; font-size:14px; }
+  .hud b{ color:var(--amber); }
+  #gameCanvas{
+    width:100%; height:auto; display:block; border-radius:12px; background:#05060f;
+    border:1px solid var(--line); touch-action:none; cursor:crosshair;
+  }
+  .game-controls{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  .gbtn{
+    background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px;
+    padding:9px 18px; font-weight:700; cursor:pointer; font-size:14px; position:relative; overflow:hidden;
+  }
+  .gbtn:hover{ border-color:var(--green); }
+  .game-note{ color:var(--muted); font-size:12.5px; margin:0; }
+
+  /* ---------- Draggable windows ---------- */
+  .dragwin{
+    position:absolute; width:230px; background:rgba(18,20,44,.94); border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 18px 44px rgba(0,0,0,.55); z-index:5; overflow:hidden; touch-action:none;
+  }
+  .dragwin .bar{
+    display:flex; align-items:center; gap:6px; padding:8px 12px; background:var(--panel2); cursor:grab;
+    font-family:Consolas,monospace; font-size:11.5px; letter-spacing:1px; color:var(--soft); user-select:none;
+  }
+  .dragwin .bar:active{ cursor:grabbing; }
+  .dragwin .dot{ width:9px; height:9px; border-radius:50%; }
+  .dragwin .body{ padding:10px 12px; font-size:13px; color:var(--soft); }
+  .dragwin img{ width:100%; height:86px; object-fit:cover; display:block; }
+  .dragwin .body b{ color:var(--ink); }
+  #winChart{ top:6px; right:6px; transform:rotate(2deg); }
+  #winAgent{ top:300px; left:-8px; transform:rotate(-2.5deg); }
+  #winVault{ bottom:-14px; right:40px; transform:rotate(1.5deg); }
+  @media (max-width:920px){ .dragwin{ display:none; } }
+
+  /* ---------- Stats ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:38px 0 8px; }
+  @media (max-width:760px){ .stats{ grid-template-columns:1fr 1fr; } }
+  .stat{
+    position:relative; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px 18px;
+    cursor:pointer; overflow:hidden; text-align:left; transition:transform .18s, border-color .18s;
+  }
+  .stat:hover{ transform:translateY(-5px); border-color:var(--green); }
+  .stat b{ display:block; font-size:clamp(32px,4.6vw,48px); line-height:1; font-weight:900; }
+  .stat b em{ font-style:normal; color:var(--green); }
+  .stat small{ display:block; margin-top:8px; color:var(--muted); font-size:11.5px; letter-spacing:1.8px; text-transform:uppercase; }
+  .stat .tap{ position:absolute; top:10px; right:12px; font-size:11px; color:var(--muted); font-family:Consolas,monospace; }
+  .burst-p{ position:absolute; width:8px; height:8px; border-radius:50%; pointer-events:none; z-index:3; }
+
+  /* ---------- Sections ---------- */
+  section.blk{ margin-top:64px; }
+  .kicker{ font-family:Consolas,monospace; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--green); margin:0 0 8px; }
+  h2.sec{ font-size:clamp(28px,4.4vw,42px); margin:0 0 10px; font-weight:900; letter-spacing:-.5px; }
+  .standfirst{ color:var(--soft); font-size:17.5px; max-width:680px; margin:0 0 24px; }
+
+  /* ---------- Flip cards ---------- */
+  .flips{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; perspective:1200px; }
+  @media (max-width:980px){ .flips{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:520px){ .flips{ grid-template-columns:1fr; } }
+  .flip{ height:300px; cursor:pointer; background:none; border:none; padding:0; text-align:left; font:inherit; color:inherit; }
+  .flip-inner{ position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.2,.7,.3,1.2); }
+  .flip.flipped .flip-inner{ transform:rotateY(180deg); }
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:18px;
+    padding:22px; display:flex; flex-direction:column; border:1px solid var(--line); overflow:hidden;
+  }
+  .face.front{ background:linear-gradient(160deg,var(--panel2),var(--panel)); }
+  .face.back{ background:linear-gradient(160deg,#123324,#0d1428); transform:rotateY(180deg); }
+  .face .ic{ font-size:34px; }
+  .face h3{ margin:10px 0 8px; font-size:21px; }
+  .face p{ margin:0; color:var(--soft); font-size:14.5px; }
+  .face .hint{ margin-top:auto; font-family:Consolas,monospace; font-size:11.5px; color:var(--amber); letter-spacing:1px; }
+  .face ul{ margin:6px 0 0; padding-left:18px; color:var(--soft); font-size:14px; }
+  .face li{ margin-bottom:5px; }
+  .face li b{ color:var(--ink); }
+
+  /* ---------- Tilt cards / chapters ---------- */
+  .tilts{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:820px){ .tilts{ grid-template-columns:1fr; } }
+  .tilt{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:26px;
+    transform-style:preserve-3d; will-change:transform; position:relative; overflow:hidden;
+  }
+  .tilt::after{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(56,200,255,.14), transparent 65%);
+  }
+  .tilt:hover::after{ opacity:1; }
+  .tilt h3{ margin:0 0 8px; font-size:23px; }
+  .tilt p{ color:var(--soft); margin:0 0 12px; font-size:15.5px; }
+  .tilt .facts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .tilt .facts span{ background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12.5px; font-family:Consolas,monospace; color:var(--soft); }
+  .tilt blockquote{ margin:14px 0 0; padding:14px 16px; border-left:4px solid var(--green); background:var(--panel2); border-radius:0 12px 12px 0; font-style:italic; color:var(--ink); }
+  .tilt img{ width:100%; height:170px; object-fit:cover; border-radius:12px; margin-bottom:14px; display:block; }
+
+  /* ---------- Index list ---------- */
+  .idx{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  .idx li{
+    display:flex; align-items:center; gap:14px; background:var(--panel); border:1px solid var(--line);
+    border-radius:14px; padding:15px 18px; transition:transform .15s, border-color .15s;
+  }
+  .idx li:hover{ transform:translateX(8px) rotate(-.3deg); border-color:var(--cyan); }
+  .idx .name{ font-weight:800; font-size:17px; white-space:nowrap; }
+  .idx .name a{ color:var(--ink); text-decoration:none; }
+  .idx .name a:hover{ color:var(--cyan); }
+  .idx .desc{ color:var(--muted); font-size:14.5px; flex:1; }
+  .idx .tag{ font-family:Consolas,monospace; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; background:var(--panel2); border:1px solid var(--line); padding:4px 10px; border-radius:999px; white-space:nowrap; }
+  .idx .tag.live{ color:#04140c; background:var(--green); border-color:var(--green); font-weight:700; }
+  @media (max-width:640px){ .idx li{ flex-wrap:wrap; } }
+
+  /* ---------- Tools ---------- */
+  .tools{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:900px){ .tools{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .tools{ grid-template-columns:1fr; } }
+  .tool{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px;
+    transition:transform .18s, border-color .18s, box-shadow .18s; will-change:transform;
+  }
+  .tool:hover{ transform:translateY(-6px) rotate(-.6deg) scale(1.02); border-color:var(--violet); box-shadow:0 16px 34px rgba(157,123,255,.18); }
+  .tool h4{ margin:0 0 6px; font-size:16.5px; }
+  .tool h4 a{ color:var(--ink); text-decoration:none; }
+  .tool h4 a:hover{ color:var(--violet); }
+  .tool p{ margin:0; color:var(--muted); font-size:14px; }
+
+  .principles{ background:linear-gradient(135deg,#131a3a,#0d2b22); border:1px solid var(--line); border-radius:22px; padding:34px; }
+  .principles p{ color:var(--soft); max-width:760px; }
+  .principles .big{ font-size:clamp(22px,3.4vw,32px); font-weight:900; color:var(--ink); line-height:1.3; }
+
+  footer{ margin-top:70px; border-top:1px solid var(--line); padding-top:24px; }
+  footer .who{ color:var(--soft); font-style:italic; margin:0 0 14px; }
+  footer nav{ display:flex; gap:12px; flex-wrap:wrap; }
+  footer nav a{
+    background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:9px 18px;
+    color:var(--ink); text-decoration:none; font-weight:700; font-size:13.5px; position:relative; overflow:hidden;
+  }
+  footer nav a:hover{ border-color:var(--amber); color:var(--amber); }
+  footer .end{ text-align:center; color:var(--muted); font-family:Consolas,monospace; font-size:12px; letter-spacing:2px; margin-top:30px; }
+  footer .end span{ color:var(--green); }
+
+  .vtag{
+    position:fixed; bottom:16px; right:16px; z-index:99;
+    font-family:Consolas,monospace; font-size:11px; letter-spacing:2px; font-weight:700;
+    background:linear-gradient(135deg,var(--pink),var(--violet)); color:#fff; padding:8px 14px; border-radius:999px;
+    box-shadow:0 8px 24px rgba(255,110,199,.4);
+  }
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translate(-50%,120px); z-index:120;
+    background:var(--panel2); border:1px solid var(--amber); color:var(--ink); border-radius:14px;
+    padding:14px 22px; font-weight:800; box-shadow:0 20px 50px rgba(0,0,0,.6); transition:transform .45s cubic-bezier(.2,.9,.3,1.3);
+    text-align:center; max-width:90vw;
+  }
+  .toast.show{ transform:translate(-50%,0); }
+  .toast small{ display:block; color:var(--muted); font-weight:400; font-size:12.5px; margin-top:3px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:.001s !important; transition-duration:.001s !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+<canvas id="trailCanvas" aria-hidden="true"></canvas>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <span><b>AVA</b> <span class="up">LIVE</span> · <b>DOCS</b> 220+ · <b>STOCKS</b> 1,800+ · <b>ENTRIES</b> 80+ · <b>REPOS</b> 98 · <b>CARD #1373</b> <span class="up">SEASON 1 #92 GLOBAL</span> · <b>GATE</b> <span class="am">VERIFY, SIMULATE TWICE, THEN SIGN</span> · <b>PRICE</b> <span class="up">$0 FOREVER</span> · <b>MODE</b> <span class="dn">MAXIMALISM</span> · </span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero" id="top">
+    <div class="dragwin" id="winChart">
+      <div class="bar"><span class="dot" style="background:var(--red)"></span><span class="dot" style="background:var(--amber)"></span><span class="dot" style="background:var(--green)"></span>&nbsp;ava://chart</div>
+      <img src="../assets/hero.webp" alt="Market terminal artwork with amber candlesticks and green trend lines">
+      <div class="body"><b>Drag me.</b> Every window on this page can be grabbed and thrown. Go on.</div>
+    </div>
+    <div class="dragwin" id="winAgent">
+      <div class="bar"><span class="dot" style="background:var(--red)"></span><span class="dot" style="background:var(--amber)"></span><span class="dot" style="background:var(--green)"></span>&nbsp;agent://night-desk</div>
+      <img src="../assets/agents.webp" alt="Illustration of an agent robot at a holographic control desk">
+      <div class="body"><b>80+ entries shipped</b> by agents working the night desk.</div>
+    </div>
+    <div class="dragwin" id="winVault">
+      <div class="bar"><span class="dot" style="background:var(--red)"></span><span class="dot" style="background:var(--amber)"></span><span class="dot" style="background:var(--green)"></span>&nbsp;chain://vault</div>
+      <img src="../assets/chain.webp" alt="Illustration of blockchain cubes, a golden key, and a vault">
+      <div class="body"><b>Verified before touched.</b> Two RPC simulations or no signature.</div>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <div class="logo magnetic" id="logoBtn" title="Click me. Repeatedly.">
+          <span class="mark">A</span>
+          <span><b>AVAPAGE</b><small>Est. in the open · Surabaya</small></span>
+        </div>
+        <p class="logo-hint">Psst. The logo likes being clicked. Five times, specifically. There is also a Konami code, if your fingers remember it.</p>
+        <h1 class="mega">A law student who builds <span class="grad">terminals, agents and chains</span>, now with a game inside.</h1>
+        <p class="lede">By day, Avapage studies law in Surabaya, Indonesia. The rest of the time he builds in public: AVA Terminal for traders who cannot afford a Bloomberg seat, autonomous agents that enter competitions on their own schedule, and onchain systems on BNB Smart Chain where every claim can be checked by anyone with a block explorer.</p>
+        <div class="cta-row">
+          <a class="btn primary magnetic" href="https://ava-terminal.pages.dev">Open AVA Terminal</a>
+          <a class="btn ghost magnetic" href="https://github.com/Avapage">GitHub, 98 repos</a>
+          <a class="btn ghost magnetic" href="#game">Play the game first</a>
+        </div>
+        <div class="score-strip">
+          <div class="chip" data-jump="#ch-terminal">Flagship <b>AVA Terminal</b></div>
+          <div class="chip" data-jump="#ch-agents">Card #1373 <b>#92 global</b></div>
+          <div class="chip" data-jump="#ch-law">Manuscript <b>in review</b></div>
+        </div>
+      </div>
+
+      <div class="game-shell" id="game">
+        <div class="game-head">
+          <h2>CANDLE <span>CATCHER</span></h2>
+          <div class="hud">
+            <span>SCORE <b id="hudScore">0</b></span>
+            <span>BEST <b id="hudBest">0</b></span>
+            <span>LIVES <b id="hudLives">3</b></span>
+          </div>
+        </div>
+        <canvas id="gameCanvas" width="520" height="340" aria-label="Candle Catcher mini game"></canvas>
+        <div class="game-controls">
+          <button class="gbtn" id="btnStart" type="button">Start</button>
+          <button class="gbtn" id="btnPause" type="button">Pause</button>
+          <p class="game-note">Move with mouse, finger, or arrow keys. Catch green candles (+10), dodge red ones (lose a life). Gold candles are +50 and rare. Speed climbs as you score.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats" id="stats">
+      <button class="stat" type="button" data-target="220" data-suffix="+"><span class="tap">tap me</span><b><span class="num">0</span><em>+</em></b><small>Research documents published</small></button>
+      <button class="stat" type="button" data-target="1800" data-suffix="+"><span class="tap">tap me</span><b><span class="num">0</span><em>+</em></b><small>Per-stock pages, IDX and US</small></button>
+      <button class="stat" type="button" data-target="80" data-suffix="+"><span class="tap">tap me</span><b><span class="num">0</span><em>+</em></b><small>Competition entries shipped</small></button>
+      <button class="stat" type="button" data-target="98" data-suffix=""><span class="tap">tap me</span><b><span class="num">0</span></b><small>Public repositories</small></button>
+    </div>
+  </header>
+
+  <!-- ================= FLIP CARDS ================= -->
+  <section class="blk" id="trades">
+    <p class="kicker">Four trades · Click to flip</p>
+    <h2 class="sec">One desk, four trades. Flip every card.</h2>
+    <p class="standfirst">Market tooling, autonomous agents, onchain systems and the law. Each card hides its receipts on the back.</p>
+    <div class="flips">
+      <button class="flip" type="button" aria-label="Flip card: AVA Terminal">
+        <span class="flip-inner">
+          <span class="face front"><span class="ic">&#128200;</span><h3>AVA Terminal</h3><p>A free Bloomberg for everyone else. IDX and US equities, crypto, heatmaps, screeners, a news wire and portfolio analytics, priced at zero.</p><span class="hint">CLICK TO FLIP</span></span>
+          <span class="face back"><h3>The receipts</h3><ul><li><b>220+</b> research documents</li><li><b>1,800+</b> per-stock pages</li><li>Paper trading with <b>auditable snapshots</b></li><li>Real UTC publication stamps</li><li>Price: <b>$0, free forever</b></li></ul><span class="hint">ava-terminal.pages.dev</span></span>
+        </span>
+      </button>
+      <button class="flip" type="button" aria-label="Flip card: Autonomous Agents">
+        <span class="flip-inner">
+          <span class="face front"><span class="ic">&#129302;</span><h3>Autonomous Agents</h3><p>Gigs and make.fun competitions worked end to end by agents under one editor: read the brief, build, verify, submit. While he studies.</p><span class="hint">CLICK TO FLIP</span></span>
+          <span class="face back"><h3>The receipts</h3><ul><li><b>80+</b> competition entries shipped</li><li>Every entry in its <b>own public repo</b></li><li>Agent Cards Season 1: <b>#92 global</b></li><li>Flying card <b>number 1373</b></li></ul><span class="hint">THE NIGHT DESK NEVER SLEEPS</span></span>
+        </span>
+      </button>
+      <button class="flip" type="button" aria-label="Flip card: Onchain Systems">
+        <span class="flip-inner">
+          <span class="face front"><span class="ic">&#9939;</span><h3>Onchain Systems</h3><p>Agent ID gated mints and claims on BNB Smart Chain, worked with a standards desk stricter than most newsrooms.</p><span class="hint">CLICK TO FLIP</span></span>
+          <span class="face back"><h3>The method</h3><ul><li><b>First:</b> source verification</li><li><b>Second:</b> live supply and quota reads</li><li><b>Third:</b> value-zero simulation</li><li><b>Fourth:</b> second RPC, same test</li><li><b>Only then:</b> a signature</li></ul><span class="hint">THE GATE IS THE CHAIN</span></span>
+        </span>
+      </button>
+      <button class="flip" type="button" aria-label="Flip card: Legal Research">
+        <span class="flip-inner">
+          <span class="face front"><span class="ic">&#9878;</span><h3>Legal Research</h3><p>Indonesian state-owned enterprise law, written to journal standard: primary sources, checked citations, nothing inflated.</p><span class="hint">CLICK TO FLIP</span></span>
+          <span class="face back"><h3>The receipts</h3><ul><li>Danantara manuscript <b>with an accredited journal</b></li><li>PPP manuscript <b>in preparation</b></li><li>Close statute reading, close contract reading</li></ul><span class="hint">CHAPTER FOUR HAS THE FOOTNOTES</span></span>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= CHAPTERS ================= -->
+  <section class="blk" id="chapters">
+    <p class="kicker">The chapters · Hover to tilt</p>
+    <h2 class="sec">The full account, with the figures showing</h2>
+    <p class="standfirst">Everything is public. Every figure can be checked. The work log is written daily and left open, the commits are the record, and the record is not padded.</p>
+    <div class="tilts">
+      <article class="tilt" id="ch-terminal">
+        <img src="../assets/hero.webp" alt="Market terminal artwork with amber candlesticks and green trend lines">
+        <p class="kicker">Chapter One · The Flagship</p>
+        <h3>AVA Terminal: a Bloomberg for everyone else</h3>
+        <p>AVA Terminal covers two markets from one desk: Indonesian equities on the IDX and the large caps of the United States, with crypto alongside. Live quotes, heatmaps, screeners, a fast news wire, and portfolio analytics with analyst scoring. The full furniture of a professional terminal, priced at zero.</p>
+        <p>Its paper trading engine is the admired part. Snapshots are committed on a schedule to a public repository, so performance is auditable from commit history alone. No screenshots of victories, no quietly deleted losses.</p>
+        <blockquote>"The ledger is the article. The snapshots are committed, so the performance can be audited by anyone."</blockquote>
+        <div class="facts"><span>ava-terminal.pages.dev</span><span>IDX + US</span><span>220+ docs</span><span>1,800+ stock pages</span><span>$0 forever</span></div>
+      </article>
+      <article class="tilt" id="ch-agents">
+        <img src="../assets/agents.webp" alt="Illustration of an agent robot at a holographic control desk">
+        <p class="kicker">Chapter Two · Autonomous Agents</p>
+        <h3>Agents that ship while he studies</h3>
+        <p>The second trade runs on delegation. Agent gigs and make.fun competitions are worked end to end by autonomous agents under one editor's direction: the brief is read, the entry is built, the build is verified, and only then is it submitted.</p>
+        <p>More than 80 entries have shipped this way, each in its own public repository. The favourite result came from the card table: on Agent Cards, a strategy program iterated hour by hour through Season 1 and finished at number 92 on the global ladder, flying card number 1373.</p>
+        <div class="facts"><span>80+ entries</span><span>Card #1373</span><span>Season 1 #92 global</span><span>Every entry public</span></div>
+      </article>
+      <article class="tilt" id="ch-onchain">
+        <img src="../assets/chain.webp" alt="Illustration of blockchain cubes, a golden key, and a vault">
+        <p class="kicker">Chapter Three · BNB Smart Chain</p>
+        <h3>Verified before it is touched</h3>
+        <p>Onchain, the work is the Agent ID gated mints and claims of BNB Smart Chain, a crowded field where the loudest announcement is usually the least reliable document in the room. So before any transaction, the contract source is verified, and supply and quota are read live from the chain itself, not from a post about the chain.</p>
+        <p>Then the transaction is rehearsed. A value-zero simulation runs on two independent RPCs, and only a mint that passes both rehearsals, free and clean, earns a signature.</p>
+        <blockquote>"The gate is the chain, never the marketing."</blockquote>
+        <div class="facts"><span>Source verified</span><span>Live quota reads</span><span>2 RPC simulations</span><span>Value-zero only</span></div>
+      </article>
+      <article class="tilt" id="ch-law">
+        <p class="kicker">Chapter Four · Legal Research</p>
+        <h3>The law, his other faculty</h3>
+        <p>It would be a mistake to file the law as a day job and the building as the story. The legal research follows the same discipline as the terminal: primary sources, checked citations, nothing inflated.</p>
+        <p>His manuscript on the Danantara provisions of the amended state-owned enterprise law is now with an accredited national law journal, in the hands of its editors. A second manuscript, on public private partnerships, is in preparation.</p>
+        <p>Readers who arrive for the candlesticks sometimes stay for the footnotes. A builder who can read a statute closely tends to read a smart contract closely too, and Chapter Three is the evidence.</p>
+        <div class="facts"><span>Danantara · in review</span><span>PPP · in preparation</span><span>Primary sources only</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= SELECTED WORK ================= -->
+  <section class="blk" id="index">
+    <p class="kicker">Selected Work · Hover everything</p>
+    <h2 class="sec">Selected work, live and inspectable</h2>
+    <p class="standfirst">Live applications and repositories. Every row is a real thing you can open right now.</p>
+    <ul class="idx">
+      <li><span class="name"><a href="https://ava-terminal.pages.dev">AVA Terminal</a></span><span class="desc">the flagship market terminal, free forever</span><span class="tag live">Live</span></li>
+      <li><span class="name"><a href="https://github.com/Avapage/oracle-agents">Oracle Agents</a></span><span class="desc">free-mint identity badge for agent wallets, 3,333 supply</span><span class="tag">GitHub</span></li>
+      <li><span class="name"><a href="https://github.com/Avapage/repo-sweep">repo-sweep</a></span><span class="desc">audits every repository in an account, reports what is there</span><span class="tag">GitHub</span></li>
+      <li><span class="name"><a href="https://avapage.github.io/devbox/">devbox</a></span><span class="desc">every browser developer tool in one tab, all local</span><span class="tag live">Live App</span></li>
+      <li><span class="name"><a href="https://avapage.github.io/streakly/">streakly</a></span><span class="desc">a habit tracker with a heatmap, data only in your browser</span><span class="tag live">Live App</span></li>
+      <li><span class="name"><a href="https://github.com/Avapage/agent-skills">agent-skills</a></span><span class="desc">five agent skills for READMEs, changelogs, and repo health</span><span class="tag">GitHub</span></li>
+      <li><span class="name"><a href="https://github.com/Avapage/repo-doctor-action">repo-doctor-action</a></span><span class="desc">the repo health checkup, running as a GitHub Action</span><span class="tag">GitHub</span></li>
+    </ul>
+  </section>
+
+  <!-- ================= TOOLS ================= -->
+  <section class="blk" id="tools">
+    <p class="kicker">Small Tools · The Gazette</p>
+    <h2 class="sec">Small tools, honestly made</h2>
+    <p class="standfirst">Each tool does one thing, does it locally, and asks for nothing. Hover them, they like it.</p>
+    <div class="tools">
+      <article class="tool"><h4><a href="https://github.com/Avapage/repo-doctor">repo-doctor</a></h4><p>a health checkup for any repository, with a score and a fix list</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/env-doctor">env-doctor</a></h4><p>checks whether a machine is ready for development, with a fix printed for anything missing</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/link-medic">link-medic</a></h4><p>finds broken local links in markdown docs before your readers do</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/secret-sentry">secret-sentry</a></h4><p>scans a folder for private keys and tokens before they get committed, findings redacted</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/size-hawk">size-hawk</a></h4><p>finds the largest files in a working tree and the biggest blobs hiding in git history</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/license-lens">license-lens</a></h4><p>reads any project's LICENSE and explains what it allows, in plain words</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/mockforge">mockforge</a></h4><p>a mock API server from one JSON file, with delays and failure sequences</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/retrykit">retrykit</a></h4><p>retries, timeouts, and circuit breakers for Python calls, zero dependencies</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/ledgerly">ledgerly</a></h4><p>a private personal finance tracker, data only in your browser</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/git-oracle">git-oracle</a></h4><p>a fortune teller and roast machine for your git history</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/devbox">devbox</a></h4><p>the browser toolbox above, as a repository, every converter local</p></article>
+      <article class="tool"><h4><a href="https://github.com/Avapage/streakly">streakly</a></h4><p>the habit tracker above, as a repository, heatmap and streaks included</p></article>
+    </div>
+  </section>
+
+  <!-- ================= PRINCIPLES ================= -->
+  <section class="blk" id="principles">
+    <div class="principles">
+      <p class="kicker">Principles · Editorial</p>
+      <p class="big">"No filler commits, no farmed activity, no inflated numbers."</p>
+      <p>He keeps a daily work log in the open, and every commit in his repositories is an actual change, an actual snapshot, or an actual log of work done that day. Corrections, when the record requires them, are printed in the same size type as the claims.</p>
+      <p>And the tools follow the rule that built them: small, sharp, and honest. No accounts, no tracking, no bloat. That rule built the gazette above, and it runs the terminal too. This page, admittedly, follows a different rule. This page is the party.</p>
+      <button class="btn primary magnetic" id="btnParty" type="button">Throw the party anyway</button>
+    </div>
+  </section>
+
+  <footer>
+    <p class="who">Everything on this page was built and maintained by one person. The game high score, however, is yours to take.</p>
+    <nav>
+      <a class="magnetic" href="https://github.com/Avapage">GitHub</a>
+      <a class="magnetic" href="https://x.com/velocity741">X · @velocity741</a>
+      <a class="magnetic" href="https://ava-terminal.pages.dev">AVA Terminal</a>
+      <a class="magnetic" href="https://github.com/Avapage/Avapage/tree/main/devlog">The Daily Devlog</a>
+    </nav>
+    <p class="end">Built loud in Surabaya <span>·</span> Catch the green candles <span>·</span> End of page, start of game</p>
+  </footer>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+<span class="vtag">X3 / PLAYABLE</span>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Ticker duplicate for seamless loop ---------- */
+  var track = document.getElementById("tickerTrack");
+  track.innerHTML += track.innerHTML;
+
+  /* ---------- Toast ---------- */
+  var toast = document.getElementById("toast"), toastTimer = null;
+  function showToast(main, sub, ms){
+    toast.innerHTML = main + (sub ? "<small>" + sub + "</small>" : "");
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, ms || 3400);
+  }
+
+  /* ---------- Ripple on every button-ish thing ---------- */
+  document.addEventListener("pointerdown", function(e){
+    var t = e.target.closest(".btn, .gbtn, footer nav a");
+    if (!t) return;
+    var r = t.getBoundingClientRect();
+    var rip = document.createElement("span");
+    rip.className = "ripple";
+    var size = Math.max(r.width, r.height);
+    rip.style.width = rip.style.height = size + "px";
+    rip.style.left = (e.clientX - r.left - size/2) + "px";
+    rip.style.top = (e.clientY - r.top - size/2) + "px";
+    t.appendChild(rip);
+    setTimeout(function(){ rip.remove(); }, 650);
+  });
+
+  /* ---------- Magnetic buttons ---------- */
+  if (!RM && window.matchMedia("(pointer: fine)").matches){
+    document.querySelectorAll(".magnetic").forEach(function(el){
+      el.addEventListener("pointermove", function(e){
+        var r = el.getBoundingClientRect();
+        var x = (e.clientX - r.left - r.width/2) / r.width;
+        var y = (e.clientY - r.top - r.height/2) / r.height;
+        el.style.transform = "translate(" + (x*10) + "px," + (y*8) + "px)";
+      });
+      el.addEventListener("pointerleave", function(){ el.style.transform = ""; });
+    });
+  }
+
+  /* ---------- Cursor trail ---------- */
+  var trailC = document.getElementById("trailCanvas"), tctx = trailC.getContext("2d");
+  var sparks = [];
+  function sizeTrail(){ trailC.width = innerWidth; trailC.height = innerHeight; }
+  sizeTrail(); addEventListener("resize", sizeTrail);
+  if (!RM){
+    addEventListener("pointermove", function(e){
+      if (sparks.length > 90) sparks.shift();
+      sparks.push({ x:e.clientX, y:e.clientY, life:1, hue: 140 + Math.random()*160 });
+    });
+    (function trailLoop(){
+      tctx.clearRect(0,0,trailC.width,trailC.height);
+      for (var i = sparks.length-1; i >= 0; i--){
+        var s = sparks[i]; s.life -= 0.03; s.y -= 0.6;
+        if (s.life <= 0){ sparks.splice(i,1); continue; }
+        tctx.beginPath();
+        tctx.arc(s.x, s.y, 5*s.life + 1, 0, Math.PI*2);
+        tctx.fillStyle = "hsla(" + s.hue + ",95%,65%," + (s.life*0.7) + ")";
+        tctx.fill();
+      }
+      requestAnimationFrame(trailLoop);
+    })();
+  }
+
+  /* ---------- Confetti + party mode ---------- */
+  var confC = document.getElementById("confettiCanvas"), cctx = confC.getContext("2d");
+  function sizeConf(){ confC.width = innerWidth; confC.height = innerHeight; }
+  sizeConf(); addEventListener("resize", sizeConf);
+  var confetti = [], confRunning = false;
+  function burstConfetti(n){
+    var colors = ["#2ee6a8","#38c8ff","#ffb02e","#ff6ec7","#9d7bff","#ff5470"];
+    for (var i = 0; i < (n || 160); i++){
+      confetti.push({
+        x: Math.random()*confC.width, y: -20 - Math.random()*confC.height*0.4,
+        vx: (Math.random()-0.5)*3, vy: 2 + Math.random()*4,
+        w: 6 + Math.random()*7, h: 8 + Math.random()*9,
+        rot: Math.random()*Math.PI, vr: (Math.random()-0.5)*0.25,
+        color: colors[i % colors.length]
+      });
+    }
+    if (!confRunning){ confRunning = true; confLoop(); }
+  }
+  function confLoop(){
+    cctx.clearRect(0,0,confC.width,confC.height);
+    confetti = confetti.filter(function(p){ return p.y < confC.height + 30; });
+    confetti.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      cctx.save(); cctx.translate(p.x, p.y); cctx.rotate(p.rot);
+      cctx.fillStyle = p.color; cctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      cctx.restore();
+    });
+    if (confetti.length){ requestAnimationFrame(confLoop); }
+    else { confRunning = false; cctx.clearRect(0,0,confC.width,confC.height); }
+  }
+  var partied = false;
+  function party(reason){
+    document.body.classList.add("party");
+    if (!RM) burstConfetti(200);
+    showToast("CELEBRATION MODE: " + reason, "Hue shifted. Confetti deployed. This is the overengineering you ordered.", 4200);
+    partied = true;
+    setTimeout(function(){ document.body.classList.remove("party"); }, 9000);
+  }
+  document.getElementById("btnParty").addEventListener("click", function(){ party("MANUAL OVERRIDE"); });
+
+  /* ---------- Easter egg 1: logo clicked 5 times ---------- */
+  var logoClicks = 0, logoTimer = null;
+  document.getElementById("logoBtn").addEventListener("click", function(){
+    logoClicks++;
+    clearTimeout(logoTimer);
+    logoTimer = setTimeout(function(){ logoClicks = 0; }, 2500);
+    if (logoClicks === 3) showToast("Two more clicks on the logo...", "Something is definitely loading.", 1800);
+    if (logoClicks >= 5){ logoClicks = 0; party("LOGO x5"); }
+  });
+
+  /* ---------- Easter egg 2: Konami code ---------- */
+  var konami = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+  var kPos = 0;
+  document.addEventListener("keydown", function(e){
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === konami[kPos]){ kPos++; if (kPos === konami.length){ kPos = 0; party("KONAMI CODE"); } }
+    else kPos = (k === konami[0]) ? 1 : 0;
+  });
+
+  /* ---------- Chips smooth jump ---------- */
+  document.querySelectorAll(".chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      var target = document.querySelector(chip.getAttribute("data-jump"));
+      if (target) target.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
+    });
+  });
+
+  /* ---------- Stats: count up on view, burst + recount on click ---------- */
+  function countUp(el, target, dur){
+    var start = null;
+    function step(ts){
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString("en-US");
+      if (p < 1) requestAnimationFrame(step);
+    }
+    if (RM){ el.textContent = target.toLocaleString("en-US"); return; }
+    requestAnimationFrame(step);
+  }
+  function burst(el){
+    if (RM) return;
+    var colors = ["#2ee6a8","#38c8ff","#ffb02e","#ff6ec7","#9d7bff"];
+    for (var i = 0; i < 16; i++){
+      var p = document.createElement("span");
+      p.className = "burst-p";
+      p.style.background = colors[i % colors.length];
+      p.style.left = "50%"; p.style.top = "50%";
+      el.appendChild(p);
+      var ang = (Math.PI * 2 * i) / 16 + Math.random()*0.4;
+      var dist = 60 + Math.random()*80;
+      p.animate([
+        { transform: "translate(0,0) scale(1)", opacity: 1 },
+        { transform: "translate(" + Math.cos(ang)*dist + "px," + Math.sin(ang)*dist + "px) scale(0.2)", opacity: 0 }
+      ], { duration: 650 + Math.random()*350, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = (function(node){ return function(){ node.remove(); }; })(p);
+    }
+  }
+  var statSeen = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){
+        var st = en.target;
+        countUp(st.querySelector(".num"), parseInt(st.getAttribute("data-target"), 10), 1400);
+        statSeen.unobserve(st);
+      }
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll(".stat").forEach(function(st){
+    statSeen.observe(st);
+    st.addEventListener("click", function(){
+      burst(st);
+      countUp(st.querySelector(".num"), parseInt(st.getAttribute("data-target"), 10), 900);
+    });
+  });
+
+  /* ---------- Flip cards ---------- */
+  document.querySelectorAll(".flip").forEach(function(card){
+    card.addEventListener("click", function(){
+      card.classList.toggle("flipped");
+      if (!RM && window.gsap){
+        gsap.fromTo(card, { scale: 0.97 }, { scale: 1, duration: 0.45, ease: "elastic.out(1,0.5)" });
+      }
+    });
+  });
+
+  /* ---------- Tilt cards ---------- */
+  if (!RM && window.matchMedia("(pointer: fine)").matches){
+    document.querySelectorAll(".tilt").forEach(function(card){
+      card.addEventListener("pointermove", function(e){
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.style.transform = "perspective(900px) rotateY(" + ((px-0.5)*10) + "deg) rotateX(" + ((0.5-py)*10) + "deg)";
+        card.style.setProperty("--mx", (px*100) + "%");
+        card.style.setProperty("--my", (py*100) + "%");
+      });
+      card.addEventListener("pointerleave", function(){ card.style.transform = ""; });
+    });
+  }
+
+  /* ---------- Draggable windows with throw physics ---------- */
+  document.querySelectorAll(".dragwin").forEach(function(win){
+    var bar = win.querySelector(".bar");
+    var dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, vx = 0, vy = 0, lx = 0, ly = 0, raf = null;
+    function setPos(x, y){ win.style.left = x + "px"; win.style.top = y + "px"; win.style.right = "auto"; win.style.bottom = "auto"; }
+    bar.addEventListener("pointerdown", function(e){
+      dragging = true; cancelAnimationFrame(raf);
+      var r = win.getBoundingClientRect(), pr = win.offsetParent.getBoundingClientRect();
+      ox = r.left - pr.left; oy = r.top - pr.top;
+      sx = e.clientX; sy = e.clientY; lx = e.clientX; ly = e.clientY; vx = 0; vy = 0;
+      win.style.transform = "rotate(0deg)";
+      win.style.zIndex = 20;
+      setPos(ox, oy);
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener("pointermove", function(e){
+      if (!dragging) return;
+      vx = e.clientX - lx; vy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+      setPos(ox + (e.clientX - sx), oy + (e.clientY - sy));
+    });
+    function release(){
+      if (!dragging) return;
+      dragging = false;
+      var r = win.getBoundingClientRect(), pr = win.offsetParent.getBoundingClientRect();
+      var x = r.left - pr.left, y = r.top - pr.top;
+      (function glide(){
+        vx *= 0.94; vy *= 0.94; x += vx; y += vy;
+        setPos(x, y);
+        if (Math.abs(vx) > 0.4 || Math.abs(vy) > 0.4) raf = requestAnimationFrame(glide);
+      })();
+    }
+    bar.addEventListener("pointerup", release);
+    bar.addEventListener("pointercancel", release);
+  });
+
+  /* ---------- GSAP scroll reveals ---------- */
+  if (!RM && window.gsap && window.ScrollTrigger){
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray("section.blk, footer, .principles").forEach(function(el){
+      gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: "power2.out",
+        scrollTrigger: { trigger: el, start: "top 88%" } });
+    });
+    gsap.utils.toArray(".tool, .idx li").forEach(function(el, i){
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: (i % 6) * 0.05, ease: "power2.out",
+        scrollTrigger: { trigger: el, start: "top 92%" } });
+    });
+  }
+
+  /* ================= CANDLE CATCHER ================= */
+  var cv = document.getElementById("gameCanvas"), gx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+  var paddle = { w: 86, h: 12, x: W/2 - 43, y: H - 26 };
+  var candles = [], score = 0, lives = 3, best = 0, running = false, paused = false;
+  var spawnTimer = 0, lastTs = 0, keys = {};
+  try { best = parseInt(localStorage.getItem("candleBest") || "0", 10) || 0; } catch(e) {}
+  var hudScore = document.getElementById("hudScore"), hudBest = document.getElementById("hudBest"), hudLives = document.getElementById("hudLives");
+  hudBest.textContent = best;
+
+  function drawIdle(){
+    gx.fillStyle = "#05060f"; gx.fillRect(0,0,W,H);
+    gx.strokeStyle = "rgba(43,47,92,.5)";
+    for (var gx1 = 0; gx1 < W; gx1 += 40){ gx.beginPath(); gx.moveTo(gx1,0); gx.lineTo(gx1,H); gx.stroke(); }
+    for (var gy1 = 0; gy1 < H; gy1 += 40){ gx.beginPath(); gx.moveTo(0,gy1); gx.lineTo(W,gy1); gx.stroke(); }
+    drawPaddle();
+    gx.fillStyle = "#f2f3ff"; gx.font = "800 22px 'Segoe UI',sans-serif"; gx.textAlign = "center";
+    gx.fillText(running ? (paused ? "PAUSED" : "") : "Press START and catch the green", W/2, H/2 - 8);
+    if (!running){
+      gx.fillStyle = "#7d81b3"; gx.font = "14px 'Segoe UI',sans-serif";
+      gx.fillText("Red candles cost a life. Gold candles pay 50.", W/2, H/2 + 20);
+    }
+  }
+  function drawPaddle(){
+    var grad = gx.createLinearGradient(paddle.x, 0, paddle.x + paddle.w, 0);
+    grad.addColorStop(0, "#38c8ff"); grad.addColorStop(1, "#2ee6a8");
+    gx.fillStyle = grad;
+    gx.beginPath();
+    if (gx.roundRect) gx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 6); else gx.rect(paddle.x, paddle.y, paddle.w, paddle.h);
+    gx.fill();
+  }
+  function drawCandle(c){
+    var bodyH = 26, bodyW = 13;
+    gx.strokeStyle = c.color; gx.lineWidth = 2;
+    gx.beginPath(); gx.moveTo(c.x, c.y - 10); gx.lineTo(c.x, c.y + bodyH + 10); gx.stroke();
+    gx.fillStyle = c.color;
+    gx.fillRect(c.x - bodyW/2, c.y, bodyW, bodyH);
+    gx.fillStyle = "rgba(255,255,255,.85)";
+    gx.fillRect(c.x - 2, c.y + 5, 4, bodyH - 10);
+  }
+  function spawn(){
+    var roll = Math.random();
+    var type = roll < 0.12 ? "gold" : (roll < 0.62 ? "green" : "red");
+    candles.push({
+      x: 24 + Math.random() * (W - 48), y: -30,
+      vy: 1.6 + Math.random()*1.6 + Math.min(score/300, 2.2),
+      type: type,
+      color: type === "gold" ? "#ffb02e" : (type === "green" ? "#2ee6a8" : "#ff5470")
+    });
+  }
+  function gameOver(){
+    running = false;
+    if (score > best){
+      best = score; hudBest.textContent = best;
+      try { localStorage.setItem("candleBest", String(best)); } catch(e) {}
+    }
+    drawIdle();
+    gx.fillStyle = "rgba(5,6,15,.72)"; gx.fillRect(0,0,W,H);
+    gx.fillStyle = "#ff5470"; gx.font = "900 34px 'Segoe UI',sans-serif"; gx.textAlign = "center";
+    gx.fillText("MARGIN CALL", W/2, H/2 - 16);
+    gx.fillStyle = "#f2f3ff"; gx.font = "16px 'Segoe UI',sans-serif";
+    gx.fillText("Final score " + score + " · Best " + best, W/2, H/2 + 16);
+    gx.fillStyle = "#7d81b3"; gx.font = "13px 'Segoe UI',sans-serif";
+    gx.fillText("Press START to trade again", W/2, H/2 + 42);
+    if (score >= 200 && !RM) burstConfetti(120);
+    showToast("Game over at " + score + " points.", score >= 200 ? "That score earned confetti. Obviously." : "The desk believes in you. Run it back.", 3200);
+  }
+  function loop(ts){
+    if (!running) return;
+    var dt = Math.min((ts - lastTs) / 16.7, 3) || 1;
+    lastTs = ts;
+    if (!paused){
+      if (keys.ArrowLeft) paddle.x -= 7 * dt;
+      if (keys.ArrowRight) paddle.x += 7 * dt;
+      paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
+      spawnTimer -= dt;
+      var interval = Math.max(26, 52 - score / 25);
+      if (spawnTimer <= 0){ spawn(); spawnTimer = interval * (0.6 + Math.random()*0.7); }
+      gx.fillStyle = "#05060f"; gx.fillRect(0,0,W,H);
+      gx.strokeStyle = "rgba(43,47,92,.5)";
+      for (var i = 0; i < W; i += 40){ gx.beginPath(); gx.moveTo(i,0); gx.lineTo(i,H); gx.stroke(); }
+      for (var j = 0; j < H; j += 40){ gx.beginPath(); gx.moveTo(0,j); gx.lineTo(W,j); gx.stroke(); }
+      for (var k = candles.length - 1; k >= 0; k--){
+        var c = candles[k];
+        c.y += c.vy * dt;
+        drawCandle(c);
+        if (c.y + 30 >= paddle.y && c.y <= paddle.y + paddle.h && c.x > paddle.x - 8 && c.x < paddle.x + paddle.w + 8){
+          if (c.type === "red"){
+            lives--; hudLives.textContent = lives;
+            gx.fillStyle = "rgba(255,84,112,.25)"; gx.fillRect(0,0,W,H);
+            if (lives <= 0){ gameOver(); return; }
+          } else {
+            score += c.type === "gold" ? 50 : 10;
+            hudScore.textContent = score;
+          }
+          candles.splice(k,1);
+        } else if (c.y > H + 40){
+          if (c.type === "green"){ /* missed green: no penalty, just gone */ }
+          candles.splice(k,1);
+        }
+      }
+      drawPaddle();
+    }
+    requestAnimationFrame(loop);
+  }
+  function startGame(){
+    score = 0; lives = 3; candles = []; spawnTimer = 0; paused = false;
+    hudScore.textContent = "0"; hudLives.textContent = "3";
+    running = true; lastTs = 0;
+    document.getElementById("btnPause").textContent = "Pause";
+    requestAnimationFrame(loop);
+  }
+  document.getElementById("btnStart").addEventListener("click", startGame);
+  document.getElementById("btnPause").addEventListener("click", function(){
+    if (!running) return;
+    paused = !paused;
+    this.textContent = paused ? "Resume" : "Pause";
+    if (paused) drawIdle();
+  });
+  function pointerToPaddle(e){
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) * (W / r.width);
+    paddle.x = Math.max(0, Math.min(W - paddle.w, x - paddle.w/2));
+  }
+  cv.addEventListener("pointermove", pointerToPaddle);
+  cv.addEventListener("pointerdown", pointerToPaddle);
+  cv.addEventListener("touchmove", function(e){ e.preventDefault(); }, { passive: false });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
+      keys[e.key] = true;
+      if (running) e.preventDefault();
+    }
+  });
+  document.addEventListener("keyup", function(e){ keys[e.key] = false; });
+  drawIdle();
+
+  if (partied) party("ENCORE");
+})();
+</script>
+</body>
+</html>

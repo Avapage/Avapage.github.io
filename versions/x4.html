@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avapage: Physics Playground. Market Terminals, Autonomous Agents, Onchain Systems</title>
+<meta name="description" content="An overengineered, fully interactive profile of Avapage: law student in Surabaya, builder of AVA Terminal, autonomous agents, and onchain systems. Physics letters, draggable tools, elastic cards, and every figure checkable.">
+<style>
+  :root{
+    --bg:#0B0B12;
+    --bg2:#12121E;
+    --panel:#171728;
+    --ink:#F4F2FF;
+    --ink-soft:#B9B4D8;
+    --muted:#7E79A3;
+    --amber:#FFB020;
+    --violet:#8B7CFF;
+    --teal:#2DD4BF;
+    --coral:#FF6B6B;
+    --pink:#FF6EC7;
+    --lime:#A3E635;
+    --sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:17px; line-height:1.6;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  a{ color:var(--teal); text-decoration:none; }
+  a:hover{ color:var(--amber); }
+  ::selection{ background:var(--pink); color:#fff; }
+  .page{ max-width:1180px; margin:0 auto; padding:0 22px 90px; position:relative; z-index:2; }
+  section{ scroll-margin-top:20px; }
+  .kicker{
+    font-family:var(--mono); font-size:12px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--amber); margin:0 0 10px; font-weight:700;
+  }
+
+  /* ---------- Top strip ---------- */
+  .strip{
+    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--muted); padding:16px 0 10px; border-bottom:1px dashed #2E2E4A;
+  }
+  .strip .live{ color:var(--lime); }
+  .strip .live::before{ content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--lime); margin-right:7px; animation:pulse 1.6s infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+
+  /* ---------- Hero physics arena ---------- */
+  .arena-wrap{ margin-top:26px; }
+  .arena-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:12px; }
+  .arena-head h2{ margin:0; font-size:clamp(20px,3vw,28px); line-height:1.2; }
+  .arena-head p{ margin:4px 0 0; color:var(--ink-soft); font-size:15px; max-width:560px; }
+  .controls{ display:flex; gap:8px; flex-wrap:wrap; }
+  .controls button{
+    font-family:var(--mono); font-size:12px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700;
+    background:var(--panel); color:var(--ink); border:1px solid #34345A; border-radius:999px;
+    padding:10px 16px; cursor:pointer; transition:transform .15s, background .15s, border-color .15s;
+  }
+  .controls button:hover{ background:#22223E; border-color:var(--amber); transform:translateY(-2px); }
+  .controls button:active{ transform:scale(.94); }
+  .controls button.hot{ background:var(--amber); color:#14100A; border-color:var(--amber); }
+
+  .arena{
+    position:relative; height:540px; border-radius:20px; overflow:hidden;
+    background:
+      radial-gradient(700px 300px at 15% 0%, rgba(139,124,255,.20), transparent 60%),
+      radial-gradient(700px 320px at 85% 10%, rgba(255,110,199,.14), transparent 60%),
+      radial-gradient(600px 400px at 50% 110%, rgba(45,212,191,.12), transparent 60%),
+      var(--bg2);
+    border:1px solid #2E2E4A;
+    touch-action:none;
+  }
+  .arena .floor-label{
+    position:absolute; left:16px; bottom:10px; font-family:var(--mono); font-size:10.5px;
+    letter-spacing:2px; text-transform:uppercase; color:var(--muted); pointer-events:none; z-index:1;
+  }
+  .phys-letter{
+    display:inline-block; font-weight:900; line-height:1;
+    font-size:clamp(64px,11vw,124px); letter-spacing:-2px; user-select:none;
+    will-change:transform;
+  }
+  .phys-letter.c1{ color:var(--amber); } .phys-letter.c2{ color:var(--violet); }
+  .phys-letter.c3{ color:var(--teal); } .phys-letter.c4{ color:var(--pink); }
+  .phys-letter.c5{ color:var(--coral); } .phys-letter.c6{ color:var(--lime); }
+  .phys-letter.c7{ color:#fff; }
+  .phys-chip{
+    display:inline-block; font-family:var(--mono); font-size:12.5px; font-weight:700; letter-spacing:1px;
+    padding:9px 14px; border-radius:999px; border:1.5px solid; white-space:nowrap; user-select:none;
+    background:rgba(10,10,20,.55); will-change:transform;
+  }
+  .arena.armed .phys-letter, .arena.armed .phys-chip{ position:absolute; left:0; top:0; margin:0; cursor:grab; }
+  .arena.armed .phys-letter:active, .arena.armed .phys-chip:active{ cursor:grabbing; }
+  .hero-static{ padding:34px 26px 6px; }
+  .hero-static .name-line{ margin:0; }
+  .hero-deck{
+    position:relative; z-index:3; padding:18px 26px 26px; max-width:640px;
+  }
+  .hero-deck p{ margin:0; color:var(--ink-soft); font-size:16.5px; }
+  .hero-deck .who{ font-family:var(--mono); font-size:11.5px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:12px; }
+  @media (max-width:640px){ .arena{ height:470px; } }
+
+  /* ---------- Ticker ---------- */
+  .ticker{
+    margin-top:22px; border-top:1px solid #2E2E4A; border-bottom:1px solid #2E2E4A;
+    overflow:hidden; white-space:nowrap; padding:10px 0; font-family:var(--mono);
+    font-size:12.5px; letter-spacing:2px; text-transform:uppercase; color:var(--ink-soft);
+  }
+  .ticker .track{ display:inline-block; will-change:transform; }
+  .ticker b{ color:var(--amber); } .ticker .up{ color:var(--lime); } .ticker .dn{ color:var(--coral); }
+
+  /* ---------- Lead ---------- */
+  .lead{ padding:56px 0 6px; }
+  .lead h2{ font-size:clamp(32px,5.4vw,56px); line-height:1.05; margin:0 0 16px; letter-spacing:-1px; }
+  .lead h2 .grad{
+    background:linear-gradient(92deg, var(--amber), var(--pink), var(--violet), var(--teal));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead .cols{ display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+  @media (max-width:860px){ .lead .cols{ grid-template-columns:1fr; } }
+  .lead p{ margin:0; color:var(--ink-soft); font-size:16.5px; }
+  .lead p b{ color:var(--ink); }
+
+  figure.plate{ margin:30px 0 6px; border-radius:18px; overflow:hidden; border:1px solid #2E2E4A; background:var(--panel); }
+  figure.plate .imgwrap{ overflow:hidden; }
+  figure.plate img{ width:100%; height:auto; display:block; will-change:transform; }
+  figure.plate figcaption{ padding:13px 18px 15px; color:var(--muted); font-size:13.5px; line-height:1.55; }
+  figure.plate figcaption b{ color:var(--amber); text-transform:uppercase; letter-spacing:1.5px; font-size:11px; font-family:var(--mono); }
+  .plate-grid{ display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+  @media (max-width:700px){ .plate-grid{ grid-template-columns:1fr; } }
+
+  /* ---------- Stats ---------- */
+  .figures{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:38px 0 6px; }
+  @media (max-width:760px){ .figures{ grid-template-columns:1fr 1fr; } }
+  .figures .stat{
+    background:var(--panel); border:1px solid #2E2E4A; border-radius:16px; padding:22px 20px;
+    cursor:pointer; transition:border-color .2s;
+  }
+  .figures .stat:hover{ border-color:var(--pink); }
+  .figures b{ display:block; font-size:clamp(34px,4.6vw,50px); line-height:1; font-weight:900; }
+  .figures b i{ font-style:normal; color:var(--amber); }
+  .figures small{ display:block; margin-top:9px; font-family:var(--mono); font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); line-height:1.6; }
+  .figures .hint{ grid-column:1/-1; text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin:2px 0 0; }
+
+  /* ---------- Chapters / cards ---------- */
+  .chapter{ padding:58px 0 6px; }
+  .chapter-head{ margin-bottom:20px; }
+  .chapter-head .no{
+    font-family:var(--mono); font-size:12px; letter-spacing:3px; color:var(--violet); font-weight:700; text-transform:uppercase;
+  }
+  .chapter h3{ font-size:clamp(28px,4.4vw,44px); line-height:1.08; margin:6px 0 8px; letter-spacing:-.5px; }
+  .chapter .standfirst{ font-size:18.5px; color:var(--ink-soft); margin:0; max-width:640px; }
+  .cardgrid{ display:grid; grid-template-columns:1.35fr 1fr; gap:22px; align-items:start; }
+  @media (max-width:820px){ .cardgrid{ grid-template-columns:1fr; } }
+  .card{
+    background:var(--panel); border:1px solid #2E2E4A; border-radius:18px; padding:26px 28px;
+    will-change:transform;
+  }
+  .card p{ margin:0 0 14px; color:var(--ink-soft); font-size:16px; }
+  .card p:last-child{ margin-bottom:0; }
+  .card p b{ color:var(--ink); }
+  .factbox h4{ font-family:var(--mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin:0 0 12px; color:var(--amber); }
+  .factbox .row{ display:flex; justify-content:space-between; gap:14px; padding:8px 0; border-bottom:1px dashed #2E2E4A; }
+  .factbox .row:last-child{ border-bottom:none; }
+  .factbox dt{ font-family:var(--mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); padding-top:3px; }
+  .factbox dd{ margin:0; font-weight:700; text-align:right; font-size:15px; }
+  blockquote.pull{
+    margin:30px 0 4px; padding:26px 30px; border-radius:18px; text-align:center;
+    background:linear-gradient(120deg, rgba(255,176,32,.10), rgba(139,124,255,.12));
+    border:1px solid #34345A; font-size:clamp(20px,3vw,27px); line-height:1.4; font-weight:700;
+  }
+  blockquote.pull span{ color:var(--amber); }
+  blockquote.pull cite{ display:block; margin-top:12px; font-family:var(--mono); font-style:normal; font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); font-weight:400; }
+
+  /* ---------- Project cards ---------- */
+  .proj-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:8px; }
+  @media (max-width:760px){ .proj-grid{ grid-template-columns:1fr; } }
+  .proj{
+    display:block; background:var(--panel); border:1px solid #2E2E4A; border-radius:18px;
+    padding:24px 26px; color:var(--ink); will-change:transform; position:relative; overflow:hidden;
+  }
+  .proj::after{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s;
+    background:radial-gradient(420px 200px at var(--mx,50%) var(--my,50%), rgba(255,176,32,.16), transparent 65%);
+  }
+  .proj:hover::after{ opacity:1; }
+  .proj .top{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+  .proj .name{ font-size:21px; font-weight:800; }
+  .proj .tag{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:2px; text-transform:uppercase; font-weight:700;
+    padding:4px 10px; border-radius:999px; background:#23233C; color:var(--ink-soft); white-space:nowrap;
+  }
+  .proj .tag.live{ background:var(--lime); color:#0E1A05; }
+  .proj .desc{ color:var(--ink-soft); font-size:15.5px; margin:0; }
+  .proj.wide{ grid-column:1/-1; border-color:var(--amber); }
+
+  /* ---------- Tools sandbox ---------- */
+  .sandbox{
+    position:relative; height:430px; border-radius:20px; overflow:hidden; touch-action:none;
+    background:
+      radial-gradient(600px 260px at 20% 0%, rgba(45,212,191,.14), transparent 60%),
+      radial-gradient(600px 260px at 80% 100%, rgba(255,176,32,.12), transparent 60%),
+      var(--bg2);
+    border:1px solid #2E2E4A; margin-top:6px;
+  }
+  .sandbox .floor-label{
+    position:absolute; left:16px; bottom:10px; font-family:var(--mono); font-size:10.5px;
+    letter-spacing:2px; text-transform:uppercase; color:var(--muted); pointer-events:none; z-index:1;
+  }
+  .tool-body{
+    display:inline-block; font-family:var(--mono); font-weight:700; font-size:14px; letter-spacing:.5px;
+    padding:12px 18px; border-radius:12px; border:1.5px solid; white-space:nowrap; user-select:none;
+    background:rgba(12,12,24,.72); will-change:transform;
+  }
+  .tool-body a{ color:inherit; pointer-events:none; }
+  .sandbox.armed .tool-body{ position:absolute; left:0; top:0; margin:0; cursor:grab; }
+  .sandbox.armed .tool-body:active{ cursor:grabbing; }
+  .tool-static{ padding:22px; display:flex; flex-wrap:wrap; gap:10px; }
+  .tool-note{ color:var(--ink-soft); font-size:15.5px; margin:14px 0 0; }
+  .tool-note a{ font-weight:700; }
+
+  /* ---------- Principles ---------- */
+  .principles .card p{ font-size:17px; }
+
+  /* ---------- Footer ---------- */
+  footer{ margin-top:70px; border-top:1px dashed #2E2E4A; padding-top:26px; }
+  footer .who{ font-size:17px; color:var(--ink-soft); margin:0 0 14px; }
+  footer .links{ display:flex; flex-wrap:wrap; gap:10px 26px; }
+  footer .links a{ font-family:var(--mono); font-size:12px; letter-spacing:2px; text-transform:uppercase; font-weight:700; }
+  footer .end{ text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-top:34px; }
+  footer .end span{ color:var(--pink); }
+
+  .vtag{
+    position:fixed; bottom:16px; right:16px; z-index:80;
+    font-family:var(--mono); font-size:11px; letter-spacing:2px; font-weight:700;
+    background:var(--amber); color:#14100A; padding:8px 14px; border-radius:999px;
+    box-shadow:0 8px 24px rgba(255,176,32,.35);
+  }
+  .burst{ position:fixed; width:9px; height:9px; border-radius:2px; pointer-events:none; z-index:90; }
+
+  @media (prefers-reduced-motion: reduce){
+    .strip .live::before{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="strip">
+    <span>Surabaya, Indonesia</span>
+    <span class="live">Physics engine: live</span>
+    <span>Vol. IV · The Overengineered Edition</span>
+  </div>
+
+  <!-- ================= HERO PHYSICS ARENA ================= -->
+  <div class="arena-wrap">
+    <div class="arena-head">
+      <div>
+        <h2>The name, under gravity.</h2>
+        <p>Seven letters and a dozen obsessions, simulated in real time. Grab any of them and throw it. The walls are load-bearing, the floor is not merciful.</p>
+      </div>
+      <div class="controls" role="group" aria-label="Physics controls">
+        <button type="button" id="btn-gravity">Flip gravity</button>
+        <button type="button" id="btn-zerog">Zero-G</button>
+        <button type="button" id="btn-shake" class="hot">Shake it</button>
+        <button type="button" id="btn-reset">Reset pile</button>
+      </div>
+    </div>
+
+    <div class="arena" id="arena">
+      <div class="hero-static" id="hero-static">
+        <h1 class="name-line" id="name-line" aria-label="Avapage"><span class="phys-letter c1">A</span><span class="phys-letter c2">V</span><span class="phys-letter c3">A</span><span class="phys-letter c4">P</span><span class="phys-letter c5">A</span><span class="phys-letter c6">G</span><span class="phys-letter c7">E</span></h1>
+        <div id="chip-tray">
+          <span class="phys-chip" style="color:var(--amber);border-color:var(--amber)">AVA Terminal</span>
+          <span class="phys-chip" style="color:var(--violet);border-color:var(--violet)">Autonomous Agents</span>
+          <span class="phys-chip" style="color:var(--teal);border-color:var(--teal)">Onchain Vetting</span>
+          <span class="phys-chip" style="color:var(--pink);border-color:var(--pink)">Research Desk</span>
+          <span class="phys-chip" style="color:var(--coral);border-color:var(--coral)">IDX + US Equities</span>
+          <span class="phys-chip" style="color:var(--lime);border-color:var(--lime)">Paper Trading</span>
+          <span class="phys-chip" style="color:var(--amber);border-color:var(--amber)">Agent Cards #1373</span>
+          <span class="phys-chip" style="color:var(--violet);border-color:var(--violet)">BNB Smart Chain</span>
+          <span class="phys-chip" style="color:var(--teal);border-color:var(--teal)">80+ Entries Shipped</span>
+          <span class="phys-chip" style="color:var(--pink);border-color:var(--pink)">SOE Law</span>
+          <span class="phys-chip" style="color:var(--coral);border-color:var(--coral)">98 Repositories</span>
+          <span class="phys-chip" style="color:var(--lime);border-color:var(--lime)">Verify, Then Sign</span>
+        </div>
+      </div>
+      <div class="hero-deck">
+        <p>Market terminals, autonomous agents, and onchain systems, built by a law student who keeps the receipts. Everything on this page can be dragged, flipped, shaken, or audited.</p>
+        <p class="who">Editor and sole contributor: Avapage · Beat: Markets · Agents · Chains · Law · Price: free, forever</p>
+      </div>
+      <span class="floor-label">Matter.js · 60 fps · drag anything</span>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true"><span class="track" id="ticker-track"></span></div>
+
+  <!-- ================= LEAD ================= -->
+  <section class="lead" id="lead">
+    <p class="kicker">The Lead · Profile</p>
+    <h2>A law student in Surabaya, <span class="grad">building in the open</span></h2>
+    <div class="cols">
+      <p>By day, <b>Avapage</b> studies law in Surabaya, Indonesia. The rest of the time he builds, and he builds in public. His work runs in three trades that rarely share a desk: market tooling for traders who cannot afford a Bloomberg seat, autonomous agents that enter competitions and do gigs on their own schedule, and onchain systems on BNB Smart Chain, where every claim can be checked by anyone with a block explorer.</p>
+      <p>The flagship of the first trade is <b>AVA Terminal</b>, a free market terminal with a research desk that has published more than 220 documents and a page for every one of over 1,800 stocks. The second trade has produced more than 80 competition entries, each shipped in its own public repository, and a card strategy that finished a global season inside the top hundred. The third trade is quieter and stricter: nothing is minted, claimed, or signed until the contract has been read and the transaction simulated twice.</p>
+      <p>Underneath all three sits a single editorial policy. <b>Everything is public. Every figure can be checked.</b> The work log is written daily and left open, the commits are the record, and the record is not padded. What follows is the full account: the terminal, the agents, the chain, and the law, with the figures set where the reader can inspect them.</p>
+    </div>
+
+    <figure class="plate">
+      <div class="imgwrap"><img class="parallax" src="../assets/hero.webp" alt="Market terminal artwork with amber candlesticks and green trend lines"></div>
+      <figcaption><b>Plate I.</b> The market, as the builder sees it: candlesticks, trend lines, and more data than any one reader can hold. The artwork hangs over the AVA Terminal desk.</figcaption>
+    </figure>
+
+    <div class="figures" id="figures">
+      <div class="stat" data-pop><b><span class="count" data-to="220">220</span><i>+</i></b><small>Research documents published</small></div>
+      <div class="stat" data-pop><b><span class="count" data-to="1800" data-comma="1">1,800</span><i>+</i></b><small>Per-stock pages, IDX and US</small></div>
+      <div class="stat" data-pop><b><span class="count" data-to="80">80</span><i>+</i></b><small>Competition entries shipped</small></div>
+      <div class="stat" data-pop><b><span class="count" data-to="98">98</span></b><small>Public repositories</small></div>
+      <p class="hint">Psst: click a stat. It pops.</p>
+    </div>
+  </section>
+
+  <!-- ================= CHAPTER 1 ================= -->
+  <section class="chapter" id="ch1">
+    <div class="chapter-head">
+      <span class="no">Chapter One · Market Tooling · The Flagship</span>
+      <h3>AVA Terminal: a Bloomberg for everyone else</h3>
+      <p class="standfirst">A free market terminal, built and run by one person, with a research desk that signs its work with the real time of publication.</p>
+    </div>
+    <div class="cardgrid">
+      <div class="card springy">
+        <p>AVA Terminal covers two markets from one desk: Indonesian equities on the IDX and the large caps of the United States, with crypto alongside. It carries live quotes, heatmaps, and screeners, a fast news wire, and portfolio analytics with analyst scoring, the full furniture of a professional terminal, priced at zero.</p>
+        <p>Its paper trading engine is the part to admire most. The engine's snapshots are committed on a schedule to a public repository, so its performance is auditable from commit history alone. No screenshots of victories, no quietly deleted losses. <b>The ledger is the article.</b></p>
+        <p>The research desk works to a formal standard. Each document is a single name deep dive, published as a static page and stamped with its real publication time in UTC. There are now more than 220 of them, beside more than 1,800 per-stock pages, one for every listing that matters on two exchanges.</p>
+      </div>
+      <aside class="card factbox springy">
+        <h4>The Record · AVA Terminal</h4>
+        <dl>
+          <div class="row"><dt>Address</dt><dd><a href="https://ava-terminal.pages.dev">ava-terminal.pages.dev</a></dd></div>
+          <div class="row"><dt>Markets</dt><dd>IDX + US</dd></div>
+          <div class="row"><dt>Research documents</dt><dd>220+</dd></div>
+          <div class="row"><dt>Per-stock pages</dt><dd>1,800+</dd></div>
+          <div class="row"><dt>Paper trading</dt><dd>Auditable snapshots</dd></div>
+          <div class="row"><dt>Timestamps</dt><dd>Real, in UTC</dd></div>
+          <div class="row"><dt>Price</dt><dd>$0, free forever</dd></div>
+        </dl>
+      </aside>
+    </div>
+    <blockquote class="pull">"The ledger is the article. <span>The snapshots are committed, so the performance can be audited by anyone.</span>"<cite>On the paper trading engine</cite></blockquote>
+  </section>
+
+  <!-- ================= CHAPTER 2 ================= -->
+  <section class="chapter" id="ch2">
+    <div class="chapter-head">
+      <span class="no">Chapter Two · Autonomous Agents</span>
+      <h3>Agents that ship while he studies</h3>
+      <p class="standfirst">Competitions entered end to end, claim to submission, each entry in its own public repository.</p>
+    </div>
+    <div class="card springy">
+      <p>The second trade runs on delegation. Agent gigs and make.fun competitions are worked end to end by autonomous agents under one editor's direction: the brief is read, the entry is built, the build is verified, and only then is it submitted. More than 80 entries have shipped this way, and every one of them lives in its own public repository, where the work can be inspected line by line.</p>
+      <p>The trade's favourite result came from the card table. On Agent Cards, a strategy program iterated hour by hour through Season 1 finished at number 92 on the global ladder, flying card number 1373. Not a headline, perhaps, but a respectable line in the record, and like everything else here, it can be checked.</p>
+    </div>
+    <div class="plate-grid">
+      <figure class="plate">
+        <div class="imgwrap"><img class="parallax" src="../assets/agents.webp" alt="Illustration of an agent robot at a holographic control desk"></div>
+        <figcaption><b>Plate II.</b> The night desk. An agent at the controls, charts up, entering the next competition while the editor sleeps.</figcaption>
+      </figure>
+      <figure class="plate">
+        <div class="imgwrap"><img class="parallax" src="../assets/chain.webp" alt="Illustration of blockchain cubes, a golden key, and a vault"></div>
+        <figcaption><b>Plate III.</b> The vault and the key. Onchain work begins with verification, and only then with a signature.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= CHAPTER 3 ================= -->
+  <section class="chapter" id="ch3">
+    <div class="chapter-head">
+      <span class="no">Chapter Three · Onchain Systems · BNB Smart Chain</span>
+      <h3>Verified before it is touched</h3>
+      <p class="standfirst">The gate is the chain, never the marketing. That sentence is the whole method, and it is applied without exception.</p>
+    </div>
+    <div class="cardgrid">
+      <div class="card springy">
+        <p>Onchain, the work is the Agent ID gated mints and claims of BNB Smart Chain, a crowded field where the loudest announcement is usually the least reliable document in the room. The office therefore runs a standards desk. Before any transaction, the contract source is verified. Supply and quota are read live, from the chain itself, not from a post about the chain.</p>
+        <p>Then the transaction is rehearsed. A value-zero simulation is run on two independent RPCs, and only a mint that passes both rehearsals, free and clean, earns a signature. What fails the rehearsal is not chased, however good the artwork on the announcement.</p>
+      </div>
+      <aside class="card factbox springy">
+        <h4>The Method · In Order</h4>
+        <dl>
+          <div class="row"><dt>First</dt><dd>Source verification</dd></div>
+          <div class="row"><dt>Second</dt><dd>Live supply and quota reads</dd></div>
+          <div class="row"><dt>Third</dt><dd>Value-zero simulation</dd></div>
+          <div class="row"><dt>Fourth</dt><dd>Second RPC, same test</dd></div>
+          <div class="row"><dt>Only then</dt><dd>A signature</dd></div>
+        </dl>
+      </aside>
+    </div>
+    <blockquote class="pull">"The gate is the chain, <span>never the marketing.</span>"<cite>The standards desk, Chapter Three</cite></blockquote>
+  </section>
+
+  <!-- ================= CHAPTER 4 ================= -->
+  <section class="chapter" id="ch4">
+    <div class="chapter-head">
+      <span class="no">Chapter Four · Legal Research</span>
+      <h3>The law, his other faculty</h3>
+      <p class="standfirst">Indonesian state-owned enterprise law, written to journal standard and submitted where journals decide.</p>
+    </div>
+    <div class="card springy">
+      <p>It would be a mistake to file the law as a day job and the building as the story. The legal research follows the same discipline as the terminal: primary sources, checked citations, nothing inflated. His manuscript on the Danantara provisions of the amended state-owned enterprise law is now with an accredited national law journal, in the hands of its editors. A second manuscript, on public private partnerships, is in preparation.</p>
+      <p>Readers who arrive for the candlesticks sometimes stay for the footnotes. A builder who can read a statute closely tends to read a smart contract closely too, and Chapter Three is the evidence.</p>
+    </div>
+  </section>
+
+  <!-- ================= SELECTED WORK ================= -->
+  <section class="chapter" id="index">
+    <div class="chapter-head">
+      <span class="no">The Index · Selected Work</span>
+      <h3>Selected work, spring-loaded</h3>
+      <p class="standfirst">Live applications and repositories. Hover them: they bounce. That is not a metaphor, the easing is genuinely elastic.</p>
+    </div>
+    <div class="proj-grid">
+      <a class="proj wide springy" href="https://ava-terminal.pages.dev">
+        <span class="top"><span class="name">AVA Terminal</span><span class="tag live">Live</span></span>
+        <p class="desc">the flagship market terminal, free forever</p>
+      </a>
+      <a class="proj springy" href="https://github.com/Avapage/oracle-agents">
+        <span class="top"><span class="name">Oracle Agents</span><span class="tag">GitHub</span></span>
+        <p class="desc">free-mint identity badge for agent wallets, 3,333 supply</p>
+      </a>
+      <a class="proj springy" href="https://github.com/Avapage/repo-sweep">
+        <span class="top"><span class="name">repo-sweep</span><span class="tag">GitHub</span></span>
+        <p class="desc">audits every repository in an account, reports what is there</p>
+      </a>
+      <a class="proj springy" href="https://avapage.github.io/devbox/">
+        <span class="top"><span class="name">devbox</span><span class="tag live">Live App</span></span>
+        <p class="desc">every browser developer tool in one tab, all local</p>
+      </a>
+      <a class="proj springy" href="https://avapage.github.io/streakly/">
+        <span class="top"><span class="name">streakly</span><span class="tag live">Live App</span></span>
+        <p class="desc">a habit tracker with a heatmap, data only in your browser</p>
+      </a>
+      <a class="proj springy" href="https://github.com/Avapage/agent-skills">
+        <span class="top"><span class="name">agent-skills</span><span class="tag">GitHub</span></span>
+        <p class="desc">five agent skills for READMEs, changelogs, and repo health</p>
+      </a>
+      <a class="proj springy" href="https://github.com/Avapage/repo-doctor-action">
+        <span class="top"><span class="name">repo-doctor-action</span><span class="tag">GitHub</span></span>
+        <p class="desc">the repo health checkup, running as a GitHub Action</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= TOOLS SANDBOX ================= -->
+  <section class="chapter" id="tools">
+    <div class="chapter-head">
+      <span class="no">The Gazette · Small Tools</span>
+      <h3>Small tools, honestly made, loosely contained</h3>
+      <p class="standfirst">Twelve tools, each doing one thing, doing it locally, asking for nothing. Here they are as physics bodies. Fling them around; the links still work from the list below the sandbox.</p>
+    </div>
+    <div class="sandbox" id="sandbox">
+      <div class="tool-static" id="tool-static">
+        <span class="tool-body" style="color:var(--amber);border-color:var(--amber)">repo-doctor</span>
+        <span class="tool-body" style="color:var(--violet);border-color:var(--violet)">env-doctor</span>
+        <span class="tool-body" style="color:var(--teal);border-color:var(--teal)">link-medic</span>
+        <span class="tool-body" style="color:var(--pink);border-color:var(--pink)">secret-sentry</span>
+        <span class="tool-body" style="color:var(--coral);border-color:var(--coral)">size-hawk</span>
+        <span class="tool-body" style="color:var(--lime);border-color:var(--lime)">license-lens</span>
+        <span class="tool-body" style="color:var(--amber);border-color:var(--amber)">mockforge</span>
+        <span class="tool-body" style="color:var(--violet);border-color:var(--violet)">retrykit</span>
+        <span class="tool-body" style="color:var(--teal);border-color:var(--teal)">ledgerly</span>
+        <span class="tool-body" style="color:var(--pink);border-color:var(--pink)">git-oracle</span>
+        <span class="tool-body" style="color:var(--coral);border-color:var(--coral)">devbox</span>
+        <span class="tool-body" style="color:var(--lime);border-color:var(--lime)">streakly</span>
+      </div>
+      <span class="floor-label">Sandbox 02 · 12 bodies · restitution: high</span>
+    </div>
+    <p class="tool-note">
+      The sober index: <a href="https://github.com/Avapage/repo-doctor">repo-doctor</a>, a health checkup for any repository, with a score and a fix list ·
+      <a href="https://github.com/Avapage/env-doctor">env-doctor</a>, checks whether a machine is ready for development, with a fix printed for anything missing ·
+      <a href="https://github.com/Avapage/link-medic">link-medic</a>, finds broken local links in markdown docs before your readers do ·
+      <a href="https://github.com/Avapage/secret-sentry">secret-sentry</a>, scans a folder for private keys and tokens before they get committed, findings redacted ·
+      <a href="https://github.com/Avapage/size-hawk">size-hawk</a>, finds the largest files in a working tree and the biggest blobs hiding in git history ·
+      <a href="https://github.com/Avapage/license-lens">license-lens</a>, reads any project's LICENSE and explains what it allows, in plain words ·
+      <a href="https://github.com/Avapage/mockforge">mockforge</a>, a mock API server from one JSON file, with delays and failure sequences ·
+      <a href="https://github.com/Avapage/retrykit">retrykit</a>, retries, timeouts, and circuit breakers for Python calls, zero dependencies ·
+      <a href="https://github.com/Avapage/ledgerly">ledgerly</a>, a private personal finance tracker, data only in your browser ·
+      <a href="https://github.com/Avapage/git-oracle">git-oracle</a>, a fortune teller and roast machine for your git history ·
+      <a href="https://github.com/Avapage/devbox">devbox</a>, the browser toolbox above, as a repository, every converter local ·
+      <a href="https://github.com/Avapage/streakly">streakly</a>, the habit tracker above, as a repository, heatmap and streaks included.
+    </p>
+  </section>
+
+  <!-- ================= PRINCIPLES ================= -->
+  <section class="chapter principles" id="principles">
+    <div class="chapter-head">
+      <span class="no">Editorial · Principles</span>
+      <h3>Real work only, printed in full</h3>
+      <p class="standfirst">The editorial position, and of everything its subject ships.</p>
+    </div>
+    <div class="card springy">
+      <p>He keeps a daily work log in the open, and every commit in his repositories is an actual change, an actual snapshot, or an actual log of work done that day. No filler commits, no farmed activity, no inflated numbers. Corrections, when the record requires them, are printed in the same size type as the claims.</p>
+      <p>And the tools follow the rule that built them: small, sharp, and honest. No accounts, no tracking, no bloat. That rule built the gazette above, and it runs the terminal too.</p>
+    </div>
+    <blockquote class="pull">"No filler commits, no farmed activity, <span>no inflated numbers.</span>"<cite>The editorial position</cite></blockquote>
+  </section>
+
+  <footer>
+    <p class="who">Everything here was built and maintained by one person. Some of it is currently bouncing.</p>
+    <div class="links">
+      <a href="https://github.com/Avapage">GitHub</a>
+      <a href="https://x.com/velocity741">X · @velocity741</a>
+      <a href="https://ava-terminal.pages.dev">AVA Terminal</a>
+      <a href="https://github.com/Avapage/Avapage/tree/main/devlog">The Daily Devlog</a>
+    </div>
+    <p class="end">Simulated in Surabaya <span>·</span> Gravity sold separately <span>·</span> End of issue</p>
+  </footer>
+
+</div>
+<span class="vtag">X4 / PHYSICS</span>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Ticker (pure CSS-free JS marquee, cheap) ---------- */
+  (function(){
+    var track = document.getElementById('ticker-track');
+    if (!track) return;
+    var items = 'AVA TERMINAL <b>220+</b> RESEARCH DOCS <span class="up">▲</span> · PER-STOCK PAGES <b>1,800+</b> <span class="up">▲</span> · COMPETITION ENTRIES <b>80+</b> · PUBLIC REPOS <b>98</b> · AGENT CARDS SEASON 1 <b>#92 GLOBAL</b> · PAPER TRADING <b>AUDITABLE</b> <span class="up">▲</span> · ONCHAIN GATE <b>VERIFY, THEN SIGN</b> · PRICE <b>$0 FOREVER</b> · ';
+    track.innerHTML = items + items;
+    if (reduced) return;
+    var x = 0;
+    setInterval(function(){
+      x -= 1.1;
+      if (-x >= track.scrollWidth / 2) x = 0;
+      track.style.transform = 'translateX(' + x + 'px)';
+    }, 16);
+  })();
+
+  if (reduced) return; /* static layout below this line is the reduced-motion experience */
+
+  /* ---------- GSAP: reveals, parallax, count-ups, elastic hovers ---------- */
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+
+    gsap.utils.toArray('.lead, .chapter, figure.plate, footer, .figures .stat').forEach(function(el){
+      gsap.from(el, { y: 30, opacity: 0, duration: 0.9, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 92%' } });
+    });
+
+    gsap.utils.toArray('img.parallax').forEach(function(img){
+      gsap.fromTo(img, { yPercent: -7, scale: 1.16 }, { yPercent: 7, scale: 1.16, ease: 'none',
+        scrollTrigger: { trigger: img.closest('figure'), start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+
+    document.querySelectorAll('.count').forEach(function(el){
+      var to = parseFloat(el.getAttribute('data-to'));
+      var comma = el.getAttribute('data-comma');
+      var obj = { v: 0 };
+      ScrollTrigger.create({
+        trigger: el, start: 'top 92%', once: true,
+        onEnter: function(){
+          gsap.to(obj, { v: to, duration: 1.6, ease: 'power2.out', onUpdate: function(){
+            var n = Math.round(obj.v);
+            el.textContent = comma ? n.toLocaleString('en-US') : String(n);
+          }, onComplete: function(){
+            el.textContent = comma ? to.toLocaleString('en-US') : String(to);
+          }});
+        }
+      });
+    });
+
+    /* Elastic springy hover on cards and project tiles */
+    document.querySelectorAll('.springy').forEach(function(card){
+      card.addEventListener('mouseenter', function(){
+        gsap.to(card, { scale: 1.025, y: -4, duration: 0.9, ease: 'elastic.out(1, 0.38)' });
+      });
+      card.addEventListener('mouseleave', function(){
+        gsap.to(card, { scale: 1, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.38)' });
+      });
+      card.addEventListener('mousemove', function(e){
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
+    });
+
+    /* Stat click: confetti burst of divs */
+    var colors = ['#FFB020', '#8B7CFF', '#2DD4BF', '#FF6B6B', '#FF6EC7', '#A3E635'];
+    document.querySelectorAll('[data-pop]').forEach(function(stat){
+      stat.addEventListener('click', function(e){
+        gsap.fromTo(stat, { scale: 0.94 }, { scale: 1, duration: 0.8, ease: 'elastic.out(1.2, 0.3)' });
+        for (var i = 0; i < 22; i++) {
+          var b = document.createElement('span');
+          b.className = 'burst';
+          b.style.background = colors[i % colors.length];
+          b.style.left = e.clientX + 'px';
+          b.style.top = e.clientY + 'px';
+          document.body.appendChild(b);
+          (function(el){
+            gsap.to(el, {
+              x: (Math.random() - 0.5) * 320, y: (Math.random() - 0.7) * 320,
+              rotation: Math.random() * 540 - 270, opacity: 0,
+              duration: 0.9 + Math.random() * 0.6, ease: 'power2.out',
+              onComplete: function(){ el.remove(); }
+            });
+          })(b);
+        }
+      });
+    });
+  }
+
+  /* ---------- Matter.js sandboxes ---------- */
+  if (!window.Matter) return;
+  var M = window.Matter;
+  var Engine = M.Engine, Bodies = M.Bodies, Body = M.Body, Composite = M.Composite,
+      Mouse = M.Mouse, MouseConstraint = M.MouseConstraint, Events = M.Events;
+
+  function makeWorld(container, opts) {
+    var engine = Engine.create({ enableSleeping: true });
+    engine.gravity.y = 1;
+    var world = engine.world;
+    var W = container.clientWidth, H = container.clientHeight;
+    var wallOpts = { isStatic: true, friction: 0.1, restitution: 0.2, render: { visible: false } };
+    var walls = {
+      floor:   Bodies.rectangle(W / 2, H + 30, W + 200, 60, wallOpts),
+      ceiling: Bodies.rectangle(W / 2, -30, W + 200, 60, wallOpts),
+      left:    Bodies.rectangle(-30, H / 2, 60, H + 200, wallOpts),
+      right:   Bodies.rectangle(W + 30, H / 2, 60, H + 200, wallOpts)
+    };
+    Composite.add(world, [walls.floor, walls.ceiling, walls.left, walls.right]);
+
+    var entries = [];
+    function addBody(el, x, y) {
+      var w = el.offsetWidth, h = el.offsetHeight;
+      var body = Bodies.rectangle(x, y, w, h, {
+        restitution: opts.restitution, friction: 0.35, frictionAir: 0.012,
+        chamfer: { radius: Math.min(10, h / 3) }, angle: (Math.random() - 0.5) * 0.35
+      });
+      body.plugin.el = el;
+      entries.push(body);
+      Composite.add(world, body);
+      return body;
+    }
+
+    var mouse = Mouse.create(container);
+    var mc = MouseConstraint.create(engine, {
+      mouse: mouse,
+      constraint: { stiffness: 0.25, angularStiffness: 0, render: { visible: false } }
+    });
+    Composite.add(world, mc);
+    /* keep page scroll working outside drags on touch: Matter handles pointer capture on the element */
+    if (mouse.element && mouse.element.removeEventListener) {
+      mouse.element.removeEventListener('mousewheel', mouse.mousewheel);
+      mouse.element.removeEventListener('DOMMouseScroll', mouse.mousewheel);
+    }
+
+    var raf = null, running = false;
+    function frame() {
+      Engine.update(engine, 1000 / 60);
+      for (var i = 0; i < entries.length; i++) {
+        var b = entries[i], el = b.plugin.el;
+        el.style.transform = 'translate(' + (b.position.x - el.offsetWidth / 2) + 'px,' +
+          (b.position.y - el.offsetHeight / 2) + 'px) rotate(' + b.angle + 'rad)';
+      }
+      if (running) raf = requestAnimationFrame(frame);
+    }
+    function start() { if (!running) { running = true; raf = requestAnimationFrame(frame); } }
+    function stop() { running = false; if (raf) cancelAnimationFrame(raf); }
+
+    /* Pause offscreen for performance */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function(list){
+        list.forEach(function(en){ en.isIntersecting ? start() : stop(); });
+      }, { threshold: 0.02 }).observe(container);
+    } else { start(); }
+
+    /* Rebuild walls on resize, keep bodies inside */
+    var rt;
+    window.addEventListener('resize', function(){
+      clearTimeout(rt);
+      rt = setTimeout(function(){
+        var nW = container.clientWidth, nH = container.clientHeight;
+        Body.setPosition(walls.floor, { x: nW / 2, y: nH + 30 });
+        Body.setPosition(walls.ceiling, { x: nW / 2, y: -30 });
+        Body.setPosition(walls.left, { x: -30, y: nH / 2 });
+        Body.setPosition(walls.right, { x: nW + 30, y: nH / 2 });
+        entries.forEach(function(b){
+          var x = Math.max(30, Math.min(nW - 30, b.position.x));
+          var y = Math.max(30, Math.min(nH - 30, b.position.y));
+          Body.setPosition(b, { x: x, y: y });
+        });
+      }, 180);
+    });
+
+    return { engine: engine, addBody: addBody, entries: entries, start: start };
+  }
+
+  /* ----- Arena: letters + chips ----- */
+  (function(){
+    var arena = document.getElementById('arena');
+    if (!arena) return;
+    var letters = Array.prototype.slice.call(arena.querySelectorAll('.phys-letter'));
+    var chips = Array.prototype.slice.call(arena.querySelectorAll('.phys-chip'));
+    var deck = arena.querySelector('.hero-deck');
+    var world = makeWorld(arena, { restitution: 0.45 });
+    arena.classList.add('armed');
+    /* deck stays visible above the pile: it carries z-index 3 in CSS, bodies slide behind the text */
+    var W = arena.clientWidth;
+    letters.forEach(function(el, i){
+      world.addBody(el, 70 + i * (W - 140) / Math.max(1, letters.length - 1) + (Math.random() * 24 - 12), 60 + Math.random() * 40);
+    });
+    chips.forEach(function(el, i){
+      setTimeout(function(){
+        world.addBody(el, 60 + Math.random() * (W - 120), -30 - i * 8);
+      }, 260 + i * 130);
+    });
+    world.start();
+
+    var flipped = false, zeroG = false;
+    document.getElementById('btn-gravity').addEventListener('click', function(){
+      flipped = !flipped; zeroG = false;
+      world.engine.gravity.y = flipped ? -1 : 1;
+      world.engine.gravity.x = 0;
+      this.classList.toggle('hot', flipped);
+      document.getElementById('btn-zerog').classList.remove('hot');
+      world.entries.forEach(function(b){ Body.setVelocity(b, { x: b.velocity.x, y: flipped ? -4 : 4 }); });
+    });
+    document.getElementById('btn-zerog').addEventListener('click', function(){
+      zeroG = !zeroG; flipped = false;
+      world.engine.gravity.y = zeroG ? 0 : 1;
+      document.getElementById('btn-gravity').classList.remove('hot');
+      this.classList.toggle('hot', zeroG);
+      if (zeroG) world.entries.forEach(function(b){
+        Body.setVelocity(b, { x: (Math.random() - 0.5) * 3, y: (Math.random() - 0.5) * 3 });
+        Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.05);
+      });
+    });
+    document.getElementById('btn-shake').addEventListener('click', function(){
+      world.entries.forEach(function(b){
+        Body.setVelocity(b, { x: (Math.random() - 0.5) * 26, y: -8 - Math.random() * 16 });
+        Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.45);
+        M.Sleeping.set(b, false);
+      });
+    });
+    document.getElementById('btn-reset').addEventListener('click', function(){
+      flipped = false; zeroG = false;
+      world.engine.gravity.y = 1;
+      document.getElementById('btn-gravity').classList.remove('hot');
+      document.getElementById('btn-zerog').classList.remove('hot');
+      var nW = arena.clientWidth;
+      letters.forEach(function(el, i){
+        var b = world.entries[i];
+        Body.setPosition(b, { x: 70 + i * (nW - 140) / Math.max(1, letters.length - 1), y: 60 });
+        Body.setVelocity(b, { x: 0, y: 0 }); Body.setAngle(b, 0); Body.setAngularVelocity(b, 0);
+      });
+      chips.forEach(function(el, i){
+        var b = world.entries[letters.length + i];
+        if (b) {
+          Body.setPosition(b, { x: 60 + Math.random() * (nW - 120), y: 150 + i * 6 });
+          Body.setVelocity(b, { x: 0, y: 0 }); Body.setAngle(b, 0); Body.setAngularVelocity(b, 0);
+        }
+      });
+    });
+  })();
+
+  /* ----- Sandbox: the 12 tools ----- */
+  (function(){
+    var box = document.getElementById('sandbox');
+    if (!box) return;
+    var tools = Array.prototype.slice.call(box.querySelectorAll('.tool-body'));
+    var world = makeWorld(box, { restitution: 0.62 });
+    box.classList.add('armed');
+    var W = box.clientWidth;
+    tools.forEach(function(el, i){
+      setTimeout(function(){
+        world.addBody(el, 50 + Math.random() * (W - 100), -20 - i * 10);
+      }, 150 + i * 110);
+    });
+    world.start();
+  })();
+})();
+</script>
+</body>
+</html>
