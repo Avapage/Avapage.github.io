@@ -4,483 +4,349 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avapage: finance tooling, autonomous agents, onchain systems</title>
-<meta name="description" content="Portfolio of Avapage, a law student in Surabaya building in the open: AVA Terminal, a free market terminal with 220+ research documents, 80+ shipped competition entries, autonomous agent systems on BNB Smart Chain, and a family of small, sharp open source tools.">
+<meta name="description" content="Portfolio of Avapage, a law student in Surabaya building in the open: AVA Terminal, autonomous agents, onchain systems on BNB Smart Chain, and legal research.">
 <style>
   :root{
-    --bg:#06080C; --panel:rgba(15,21,32,.78); --line:#1E2938; --line-soft:#141C29;
-    --text:#F2F5F9; --body:#C9D3E0; --muted:#8D99AC;
-    --amber:#E8A33D; --green:#4CC38A; --sky:#56B6F7; --violet:#9D7BFF; --coral:#FF7A59;
-    --mono:"JetBrains Mono","SF Mono",ui-monospace,Consolas,"Liberation Mono",monospace;
+    --ink:#07060E; --ink2:#0D0A1A; --violet:#7C5CFF; --violet2:#4B2FBF;
+    --teal:#2DD4BF; --amber:#E8A33D; --text:#F4F2FA; --body:#CFC9E4; --muted:#9A92B8;
+    --mono:"JetBrains Mono",ui-monospace,Consolas,"Liberation Mono",monospace;
     --sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
   }
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; }
-  html.lenis, html.lenis body{ height:auto; }
-  .lenis.lenis-smooth{ scroll-behavior:auto !important; }
-  body{ margin:0; color:var(--body); font-family:var(--sans); font-size:16.5px; line-height:1.6; overflow-x:hidden;
-    background:
-      radial-gradient(1000px 520px at 12% -6%, rgba(86,182,247,.13), transparent 55%),
-      radial-gradient(900px 560px at 88% 4%, rgba(157,123,255,.12), transparent 55%),
-      radial-gradient(1100px 700px at 50% 115%, rgba(232,163,61,.09), transparent 60%),
-      linear-gradient(180deg,#06080C, #080B11 40%, #06080C);
-    background-color:var(--bg); }
-  a{ color:var(--amber); text-decoration:none; }
+  body{ margin:0; background:var(--ink); color:var(--body); font-family:var(--sans); font-size:16.5px; line-height:1.6; overflow-x:hidden; }
+  a{ color:var(--teal); text-decoration:none; }
   a:hover{ text-decoration:underline; }
-  .wrap{ max-width:1120px; margin:0 auto; padding:0 24px 90px; position:relative; }
-  section{ scroll-margin-top:96px; }
 
-  .topbar{ position:sticky; top:0; z-index:60; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-    background:rgba(6,8,12,.75); border-bottom:1px solid var(--line); }
-  .topbar-in{ max-width:1120px; margin:0 auto; padding:0 24px; height:60px; display:flex; align-items:center; gap:28px; }
-  .brand{ font-family:var(--mono); font-weight:700; letter-spacing:2px; color:var(--text); font-size:16px; }
-  .brand b{ color:var(--amber); }
-  nav{ display:flex; gap:24px; margin-left:auto; }
-  nav a{ font-family:var(--mono); font-size:12.5px; letter-spacing:1.5px; color:var(--muted); transition:color .25s; }
-  nav a:hover{ color:var(--text); text-decoration:none; }
-  .clock{ font-family:var(--mono); font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:8px; white-space:nowrap; }
-  .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); animation:pulse 2.2s infinite; }
-  @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(76,195,138,.55);} 70%{ box-shadow:0 0 0 8px rgba(76,195,138,0);} 100%{ box-shadow:0 0 0 0 rgba(76,195,138,0);} }
-  @media (max-width:820px){ nav{ display:none; } .clock{ margin-left:auto; } }
+  /* film grain */
+  .grain{ position:fixed; inset:-50%; width:200%; height:200%; pointer-events:none; z-index:80; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 9s steps(6) infinite; }
+  @keyframes grain{ 0%,100%{transform:translate(0,0)} 20%{transform:translate(-2%,2%)} 40%{transform:translate(2%,-1%)} 60%{transform:translate(-1%,-2%)} 80%{transform:translate(1%,2%)} }
+  @media (prefers-reduced-motion: reduce){ .grain{ animation:none; } }
 
-  .hero{ display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center; padding:72px 0 10px; }
-  @media (max-width:900px){ .hero{ grid-template-columns:1fr; padding-top:48px; } }
-  .loc{ font-family:var(--mono); font-size:13px; letter-spacing:3px; color:var(--sky); margin:0 0 18px; }
-  h1{ font-family:var(--mono); font-size:clamp(52px, 8vw, 92px); line-height:.98; letter-spacing:1px; color:var(--text); margin:0 0 10px; font-weight:800; }
-  h1 .ch{ display:inline-block; }
-  .tagline{ font-size:clamp(24px, 3.4vw, 36px); line-height:1.25; font-weight:700; color:var(--text); margin:6px 0 18px; letter-spacing:-.3px; }
-  .tagline .g1{ background:linear-gradient(92deg, var(--amber), var(--coral)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .tagline .g2{ background:linear-gradient(92deg, var(--sky), var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .tagline .g3{ background:linear-gradient(92deg, var(--green), var(--sky)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .intro{ font-size:18px; line-height:1.65; max-width:540px; margin:0; color:var(--body); }
-  .intro strong{ color:var(--text); }
-  .cta{ display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
-  .btn{ font-family:var(--mono); font-size:13.5px; letter-spacing:1px; padding:13px 22px; border-radius:10px; font-weight:700; display:inline-block;
-    color:#131313; background:linear-gradient(92deg, var(--amber), var(--coral)); border:1px solid transparent;
-    transition:transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s; will-change:transform; }
-  .btn:hover{ text-decoration:none; transform:translateY(-2px); box-shadow:0 12px 34px rgba(232,163,61,.35); }
-  .btn.ghost{ background:rgba(15,21,32,.6); color:var(--text); border-color:var(--line); }
-  .btn.ghost:hover{ border-color:var(--sky); box-shadow:0 12px 30px rgba(86,182,247,.18); }
-  .hero-art{ position:relative; perspective:1100px; }
-  .hero-art .frame{ border-radius:18px; overflow:hidden; border:1px solid var(--line);
-    box-shadow:0 34px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(86,182,247,.06), 0 0 90px rgba(157,123,255,.14);
-    transform-style:preserve-3d; will-change:transform; }
-  .hero-art img{ display:block; width:100%; height:auto; }
-  .hero-chip{ position:absolute; font-family:var(--mono); font-size:12px; letter-spacing:1px; color:var(--text);
-    background:rgba(10,14,20,.82); border:1px solid var(--line); border-radius:999px; padding:7px 14px; backdrop-filter:blur(8px); }
-  .hero-chip b{ color:var(--green); }
-  .chip-a{ top:18px; left:-14px; }
-  .chip-b{ bottom:20px; right:-10px; }
-  .chip-b b{ color:var(--amber); }
-  @media (max-width:900px){ .chip-a{ left:10px; } .chip-b{ right:10px; } }
+  /* progress rail */
+  .rail{ position:fixed; left:22px; top:50%; transform:translateY(-50%); z-index:70; display:flex; flex-direction:column; gap:16px; }
+  .rail a{ font-family:var(--mono); font-size:11px; letter-spacing:2px; color:var(--muted); display:flex; align-items:center; gap:10px; }
+  .rail a::after{ content:""; width:26px; height:1px; background:var(--muted); opacity:.45; transition:all .4s; }
+  .rail a:hover{ text-decoration:none; color:var(--text); }
+  .rail a.on{ color:var(--teal); }
+  .rail a.on::after{ width:44px; background:var(--teal); opacity:1; }
+  @media (max-width:760px){ .rail{ display:none; } }
 
-  .ticker{ margin:52px 0 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:rgba(10,14,20,.85); overflow:hidden; }
-  .ticker-track{ display:flex; width:max-content; will-change:transform; }
-  .ticker span{ font-family:var(--mono); font-size:13.5px; letter-spacing:1px; padding:11px 0; white-space:nowrap; }
-  .ticker b{ color:var(--amber); font-weight:600; }
-  .ticker .up{ color:var(--green); }
-  .ticker i{ font-style:normal; color:#3E4C63; padding:11px 18px 0; }
+  /* scenes */
+  .scene{ position:relative; min-height:100vh; min-height:100svh; overflow:hidden; display:flex; align-items:flex-end; }
+  .scene-bg{ position:absolute; inset:0; }
+  .scene-bg img{ width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.18); will-change:transform; }
+  .grade{ position:absolute; inset:0;
+    background:
+      linear-gradient(200deg, rgba(124,92,255,.20) 0%, transparent 45%),
+      linear-gradient(20deg, rgba(45,212,191,.13) 0%, transparent 42%),
+      linear-gradient(180deg, rgba(7,6,14,.42) 0%, rgba(7,6,14,.18) 40%, rgba(7,6,14,.88) 100%); }
+  .scene-in{ position:relative; z-index:2; width:100%; max-width:1180px; margin:0 auto; padding:0 24px 9vh; }
+  .kick{ font-family:var(--mono); font-size:12px; letter-spacing:5px; color:var(--teal); margin:0 0 16px; font-weight:700; text-transform:uppercase; }
+  .kick .no{ color:var(--violet); }
+  .scene h2{ font-size:clamp(42px,7vw,84px); line-height:1.02; letter-spacing:-1px; color:var(--text); margin:0 0 18px; font-weight:800; max-width:820px; }
+  .panel{ background:rgba(10,8,22,.62); border:1px solid rgba(154,146,184,.28); border-left:3px solid var(--teal);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); padding:26px 30px; max-width:640px; border-radius:4px; }
+  .panel p{ margin:0 0 12px; font-size:17px; line-height:1.65; color:#E4E0F2; }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel a{ font-weight:600; }
+  .figs{ display:flex; flex-wrap:wrap; gap:14px 44px; margin-top:26px; }
+  .figs div{ font-family:var(--mono); }
+  .figs b{ display:block; font-size:clamp(38px,5.4vw,58px); line-height:1; color:var(--text); font-weight:800; letter-spacing:-1px; }
+  .figs b em{ font-style:normal; color:var(--teal); }
+  .figs small{ font-size:11px; letter-spacing:2.5px; color:var(--muted); }
 
-  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:34px; }
-  @media (max-width:820px){ .stats{ grid-template-columns:repeat(2,1fr); } }
-  .stat{ border:1px solid var(--line-soft); background:var(--panel); border-radius:14px; padding:20px 22px; position:relative; overflow:hidden; }
-  .stat::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px; background:var(--ac, var(--amber)); }
-  .stat b{ display:block; font-family:var(--mono); font-size:34px; color:var(--text); font-weight:800; line-height:1.1; }
-  .stat small{ font-family:var(--mono); font-size:11.5px; letter-spacing:1.5px; color:var(--muted); }
+  /* scene 0: title card */
+  .scene-title{ align-items:center; }
+  .scene-title .scene-in{ padding-bottom:0; }
+  .scene-title .loc{ font-family:var(--mono); font-size:13px; letter-spacing:5px; color:var(--teal); margin:0 0 20px; text-transform:uppercase; }
+  .scene-title h1{ font-size:clamp(64px,13vw,168px); line-height:.92; letter-spacing:-2px; color:var(--text); margin:0 0 22px; font-weight:800; text-shadow:0 12px 60px rgba(0,0,0,.6); }
+  .scene-title h1 .thin{ display:block; font-size:clamp(19px,2.6vw,30px); letter-spacing:6px; font-weight:600; color:var(--body); margin-top:26px; text-transform:uppercase; font-family:var(--mono); }
+  .scene-title .intro{ font-size:19px; max-width:560px; margin:0; color:#E4E0F2; text-shadow:0 2px 18px rgba(0,0,0,.7); }
+  .cta{ display:flex; flex-wrap:wrap; gap:12px; margin-top:32px; }
+  .btn{ font-family:var(--mono); font-size:13px; letter-spacing:1.5px; padding:14px 24px; font-weight:700; display:inline-block; border-radius:3px;
+    color:#08110F; background:linear-gradient(92deg, var(--teal), #7EF0DC); transition:transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s; }
+  .btn:hover{ text-decoration:none; transform:translateY(-2px); box-shadow:0 14px 38px rgba(45,212,191,.35); }
+  .btn.ghost{ background:rgba(10,8,22,.55); color:var(--text); border:1px solid rgba(154,146,184,.5); backdrop-filter:blur(8px); }
+  .btn.ghost:hover{ border-color:var(--violet); box-shadow:0 14px 34px rgba(124,92,255,.3); }
+  .scrollhint{ position:absolute; left:50%; bottom:26px; transform:translateX(-50%); z-index:3; text-align:center;
+    font-family:var(--mono); font-size:10.5px; letter-spacing:4px; color:var(--muted); text-transform:uppercase; }
+  .scrollhint::after{ content:""; display:block; width:1px; height:44px; margin:10px auto 0;
+    background:linear-gradient(180deg, var(--teal), transparent); animation:drip 2.2s ease-in-out infinite; transform-origin:top; }
+  @keyframes drip{ 0%{ transform:scaleY(0); opacity:0; } 35%{ transform:scaleY(1); opacity:1; } 100%{ transform:scaleY(1) translateY(10px); opacity:0; } }
+  @media (prefers-reduced-motion: reduce){ .scrollhint::after{ animation:none; } }
 
-  h2{ font-size:clamp(26px, 3.6vw, 38px); font-weight:800; letter-spacing:-.4px; color:var(--text); margin:78px 0 6px; display:flex; align-items:baseline; gap:14px; }
-  h2 .idx{ font-family:var(--mono); font-size:14px; letter-spacing:2px; color:var(--ac, var(--amber)); font-weight:700; }
-  .sub{ color:var(--muted); margin:0 0 26px; max-width:640px; font-size:16.5px; }
+  /* legal scene */
+  .scene-legal{ align-items:center; background:
+      radial-gradient(900px 560px at 18% 12%, rgba(124,92,255,.30), transparent 58%),
+      radial-gradient(820px 540px at 86% 88%, rgba(45,212,191,.12), transparent 55%),
+      linear-gradient(160deg, #120B2A 0%, #07060E 70%); }
+  .scene-legal .scene-in{ padding-bottom:0; }
+  .scene-legal blockquote{ margin:0; max-width:940px; }
+  .scene-legal blockquote p{ font-family:var(--serif); font-style:italic; font-size:clamp(30px,4.8vw,56px); line-height:1.28; color:var(--text); margin:0 0 26px; }
+  .scene-legal blockquote p b{ color:var(--teal); font-weight:700; }
+  .scene-legal .panel{ border-left-color:var(--violet); }
 
-  .bento{ display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:minmax(178px,auto); gap:14px; }
-  .tile{ border:1px solid var(--line-soft); border-radius:16px; overflow:hidden; position:relative; background:var(--panel);
-    transition:transform .4s cubic-bezier(.22,1,.36,1), border-color .4s, box-shadow .4s; display:flex; flex-direction:column; }
-  .tile:hover{ transform:translateY(-5px); border-color:var(--ac, var(--amber)); box-shadow:0 22px 50px rgba(0,0,0,.5); }
-  .tile .pad{ padding:22px 24px; }
-  .tile h3{ margin:0 0 8px; font-size:21px; color:var(--text); font-weight:700; }
-  .tile h3 a{ color:var(--text); }
-  .tile h3 a:hover{ color:var(--ac, var(--amber)); text-decoration:none; }
-  .tile p{ margin:0; font-size:15px; color:var(--muted); line-height:1.6; }
-  .tile .kick{ font-family:var(--mono); font-size:11.5px; letter-spacing:2px; color:var(--ac, var(--amber)); margin:0 0 10px; font-weight:700; }
-  .tile img.art{ width:100%; height:190px; object-fit:cover; display:block; }
-  .tile-ava{ grid-column:span 2; grid-row:span 2; --ac:var(--amber); }
-  .tile-ava .bgimg{ position:absolute; inset:0; }
-  .tile-ava .bgimg img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .tile-ava .shade{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(6,8,12,.18) 30%, rgba(6,8,12,.93) 78%); }
-  .tile-ava .content{ position:relative; margin-top:auto; padding:26px 28px; }
-  .tile-ava h3{ font-size:30px; }
-  .tile-ava p{ color:#D7DEE9; max-width:520px; }
-  .tile-ava .mini{ display:flex; gap:26px; margin-top:16px; font-family:var(--mono); }
-  .tile-ava .mini b{ display:block; font-size:19px; color:var(--text); }
-  .tile-ava .mini small{ font-size:10.5px; letter-spacing:1.5px; color:var(--muted); }
-  .tile-agents{ grid-column:span 2; --ac:var(--violet); }
-  .tile-chain{ grid-column:span 2; --ac:var(--green); }
-  .tile-legal{ grid-column:span 2; --ac:var(--sky); justify-content:center; }
-  .tile-oracle{ grid-column:span 1; --ac:var(--coral); justify-content:center; }
-  .tile-sweep{ grid-column:span 1; --ac:var(--sky); justify-content:center; }
-  @media (max-width:820px){
-    .bento{ grid-template-columns:1fr; grid-auto-rows:auto; }
-    .tile-ava, .tile-agents, .tile-chain, .tile-legal, .tile-oracle, .tile-sweep{ grid-column:span 1; grid-row:auto; }
-    .tile-ava{ min-height:420px; }
-  }
-
-  .ledger{ margin-top:6px; }
-  .row{ display:grid; grid-template-columns:1fr auto; gap:6px 26px; padding:20px 12px; border-bottom:1px solid var(--line-soft); align-items:baseline;
-    border-left:3px solid transparent; border-radius:0 12px 12px 0; transition:border-color .3s, background .3s, padding-left .3s; }
-  .row:hover{ border-left-color:var(--ac, var(--amber)); background:linear-gradient(90deg, color-mix(in srgb, var(--ac, var(--amber)) 10%, transparent), transparent 65%); padding-left:18px; }
-  .row h3{ margin:0; font-size:18.5px; color:var(--text); font-weight:650; }
-  .row h3 a{ color:var(--text); }
-  .row h3 a:hover{ color:var(--ac, var(--amber)); text-decoration:none; }
-  .row p{ margin:3px 0 0; font-size:15px; color:var(--muted); max-width:640px; }
-  .row .meta{ font-family:var(--mono); font-size:12.5px; letter-spacing:1px; color:var(--muted); text-align:right; white-space:nowrap; }
-  .row .meta .live{ color:var(--green); }
-  @media (max-width:640px){ .row{ grid-template-columns:1fr; } .row .meta{ text-align:left; } }
-
-  .tools{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:8px; }
-  @media (max-width:900px){ .tools{ grid-template-columns:repeat(2,1fr); } }
-  @media (max-width:600px){ .tools{ grid-template-columns:1fr; } }
-  .tool{ border:1px solid var(--line-soft); background:var(--panel); border-radius:14px; padding:19px 21px; position:relative; overflow:hidden;
-    transition:transform .35s cubic-bezier(.22,1,.36,1), border-color .35s, box-shadow .35s; will-change:transform; }
-  .tool::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px; background:var(--ac, var(--amber)); opacity:.85; }
-  .tool:hover{ transform:translateY(-5px); border-color:var(--ac, var(--amber)); box-shadow:0 16px 38px rgba(0,0,0,.45); }
-  .tool h3{ margin:0; font-size:16.5px; font-weight:650; }
-  .tool h3 a{ color:var(--text); }
-  .tool h3 a:hover{ color:var(--ac, var(--amber)); text-decoration:none; }
-  .tool p{ margin:4px 0 0; font-size:14px; color:var(--muted); line-height:1.55; }
-
-  .principles{ margin-top:8px; max-width:720px; }
+  /* finale */
+  .finale{ background:linear-gradient(180deg, var(--ink) 0%, var(--ink2) 100%); position:relative; }
+  .finale .wrap{ max-width:1180px; margin:0 auto; padding:96px 24px 80px; }
+  .finale h2{ font-size:clamp(28px,4vw,42px); font-weight:800; letter-spacing:-.5px; color:var(--text); margin:0 0 8px; display:flex; align-items:baseline; gap:14px; }
+  .finale h2 .idx{ font-family:var(--mono); font-size:13px; letter-spacing:3px; color:var(--violet); }
+  .finale .sub{ color:var(--muted); margin:0 0 28px; max-width:620px; }
+  .finale section{ margin-bottom:74px; }
+  .finale section:last-child{ margin-bottom:0; }
+  .prow{ display:grid; grid-template-columns:1fr auto; gap:6px 26px; padding:19px 10px; border-bottom:1px solid rgba(154,146,184,.16); align-items:baseline;
+    border-left:3px solid transparent; transition:border-color .3s, padding-left .3s, background .3s; }
+  .prow:hover{ border-left-color:var(--teal); padding-left:18px; background:linear-gradient(90deg, rgba(45,212,191,.07), transparent 65%); }
+  .prow h3{ margin:0; font-size:18.5px; color:var(--text); font-weight:650; }
+  .prow h3 a{ color:var(--text); }
+  .prow h3 a:hover{ color:var(--teal); text-decoration:none; }
+  .prow p{ margin:3px 0 0; font-size:15px; color:var(--muted); max-width:640px; }
+  .prow .meta{ font-family:var(--mono); font-size:12px; letter-spacing:1.5px; color:var(--muted); text-align:right; white-space:nowrap; }
+  .prow .meta .live{ color:var(--teal); }
+  @media (max-width:640px){ .prow{ grid-template-columns:1fr; } .prow .meta{ text-align:left; } }
+  .tindex{ display:grid; grid-template-columns:1fr 1fr; gap:0 52px; }
+  @media (max-width:760px){ .tindex{ grid-template-columns:1fr; } }
+  .trow{ display:grid; grid-template-columns:auto 1fr; gap:4px 16px; padding:13px 2px; border-bottom:1px solid rgba(154,146,184,.14); align-items:baseline; }
+  .trow .n{ font-family:var(--mono); font-size:12px; color:var(--violet); letter-spacing:1px; }
+  .trow h3{ margin:0; font-size:16.5px; font-weight:650; }
+  .trow h3 a{ color:var(--text); }
+  .trow h3 a:hover{ color:var(--teal); text-decoration:none; }
+  .trow p{ margin:2px 0 0; font-size:14px; color:var(--muted); grid-column:2; }
+  .principles{ max-width:720px; }
   .principles p{ margin:0 0 14px; font-size:17.5px; line-height:1.65; }
   .principles strong{ color:var(--text); }
-  footer{ margin-top:80px; border-top:1px solid var(--line); padding-top:24px; font-size:14px; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px 28px; }
+  footer{ border-top:1px solid rgba(154,146,184,.2); padding-top:24px; font-size:14px; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px 28px; }
   footer .who{ width:100%; margin-bottom:4px; }
+  .vtag{ position:fixed; bottom:16px; right:16px; z-index:90; font-family:var(--mono); font-size:11.5px; letter-spacing:1.5px;
+    padding:8px 13px; border-radius:999px; color:#08110F; background:linear-gradient(92deg, var(--teal), #7EF0DC); font-weight:700; }
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="topbar-in">
-    <span class="brand">AVA<b>PAGE</b></span>
-    <nav>
-      <a href="#work">WORK</a>
-      <a href="#selected">SELECTED</a>
-      <a href="#tools">TOOLS</a>
-      <a href="#principles">PRINCIPLES</a>
-    </nav>
-    <span class="clock"><span class="dot"></span><span id="clock">--:--:-- UTC</span></span>
+<div class="grain" aria-hidden="true"></div>
+
+<nav class="rail" aria-label="Scenes">
+  <a href="#s0" data-scene="s0">00</a>
+  <a href="#s1" data-scene="s1">01</a>
+  <a href="#s2" data-scene="s2">02</a>
+  <a href="#s3" data-scene="s3">03</a>
+  <a href="#s4" data-scene="s4">04</a>
+  <a href="#finale" data-scene="finale">FIN</a>
+</nav>
+
+<!-- SCENE 0 / TITLE CARD -->
+<section class="scene scene-title" id="s0">
+  <div class="scene-bg"><img src="assets/hero.webp" alt="Abstract market terminal artwork with amber candlesticks and green trend lines" data-bg></div>
+  <div class="grade"></div>
+  <div class="scene-in">
+    <p class="loc" data-anim>Surabaya, Indonesia</p>
+    <h1 data-anim>AVAPAGE<span class="thin">Markets. Agents. Chains.</span></h1>
+    <p class="intro" data-anim>Law student by day, builder the rest of the time. Everything I ship is public, and every figure in this film can be checked.</p>
+    <div class="cta" data-anim>
+      <a class="btn" href="https://ava-terminal.pages.dev">Open AVA Terminal</a>
+      <a class="btn ghost" href="https://github.com/Avapage">GitHub</a>
+      <a class="btn ghost" href="https://x.com/velocity741">X / @velocity741</a>
+    </div>
+  </div>
+  <div class="scrollhint" aria-hidden="true">Scroll</div>
+</section>
+
+<!-- SCENE 1 / AVA TERMINAL -->
+<section class="scene" id="s1">
+  <div class="scene-bg"><img src="assets/hero.webp" alt="" data-bg></div>
+  <div class="grade"></div>
+  <div class="scene-in">
+    <p class="kick" data-anim><span class="no">Scene 01</span> &nbsp;Flagship</p>
+    <h2 data-anim>AVA Terminal</h2>
+    <div class="panel" data-anim>
+      <p>A free, Bloomberg style market terminal built and run by one person. Live quotes, heatmaps and screeners, portfolio analytics, and a paper trading engine whose snapshots are committed on a schedule, so its performance is auditable from commit history alone.</p>
+      <p>Its research desk publishes single name deep dives to a formal standard, every page stamped with its real publication time in UTC. <a href="https://ava-terminal.pages.dev">ava-terminal.pages.dev</a></p>
+    </div>
+    <div class="figs" data-anim>
+      <div><b>220<em>+</em></b><small>RESEARCH DOCUMENTS</small></div>
+      <div><b>1,800<em>+</em></b><small>PER STOCK PAGES</small></div>
+      <div><b>IDX<em>+</em>US</b><small>TWO MARKETS</small></div>
+      <div><b><em>$</em>0</b><small>FREE FOREVER</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 2 / AGENTS -->
+<section class="scene" id="s2">
+  <div class="scene-bg"><img src="assets/agents.webp" alt="Isometric illustration of an AI agent robot at a holographic control desk" data-bg></div>
+  <div class="grade"></div>
+  <div class="scene-in">
+    <p class="kick" data-anim><span class="no">Scene 02</span> &nbsp;Autonomous Agents</p>
+    <h2 data-anim>Agents that ship</h2>
+    <div class="panel" data-anim>
+      <p>Agent gigs and make.fun competitions, run end to end from claim to submission. Every entry lives in its own public repository, built and verified before it is submitted.</p>
+      <p>On Agent Cards, a strategy program iterated hourly took card #1373 to the Season 1 finish.</p>
+    </div>
+    <div class="figs" data-anim>
+      <div><b>80<em>+</em></b><small>COMPETITION ENTRIES</small></div>
+      <div><b><em>#</em>92</b><small>AGENT CARDS S1, GLOBAL</small></div>
+      <div><b>98</b><small>PUBLIC REPOSITORIES</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 3 / ONCHAIN -->
+<section class="scene" id="s3">
+  <div class="scene-bg"><img src="assets/chain.webp" alt="Isometric illustration of blockchain cubes, a golden key and a vault" data-bg></div>
+  <div class="grade"></div>
+  <div class="scene-in">
+    <p class="kick" data-anim><span class="no">Scene 03</span> &nbsp;Onchain Systems</p>
+    <h2 data-anim>Vetted on BNB Chain</h2>
+    <div class="panel" data-anim>
+      <p>Agent ID gated mints and claims on BNB Smart Chain, vetted before any transaction is signed.</p>
+      <p>Source verification. Live supply and quota reads. Value zero simulation on two independent RPCs. The gate is the chain, never the marketing.</p>
+    </div>
+    <div class="figs" data-anim>
+      <div><b>2<em>x</em></b><small>RPC SIMULATION</small></div>
+      <div><b>3,333</b><small>ORACLE AGENTS SUPPLY</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 4 / LEGAL -->
+<section class="scene scene-legal" id="s4">
+  <div class="scene-in">
+    <p class="kick" data-anim><span class="no">Scene 04</span> &nbsp;Legal Research</p>
+    <blockquote data-anim>
+      <p>By day, the question is what the state owns, what it owes, and <b>who answers when a state company loses money</b>.</p>
+    </blockquote>
+    <div class="panel" data-anim>
+      <p>Indonesian state owned enterprise law and state finance. A manuscript on the Danantara provisions of the amended BUMN Law is with an accredited national law journal. A second manuscript, on public private partnerships, is in preparation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FINALE -->
+<div class="finale" id="finale">
+  <div class="wrap">
+
+    <section>
+      <h2 data-anim><span class="idx">05</span>Selected projects</h2>
+      <p class="sub" data-anim>Live apps and repositories worth your click.</p>
+      <div>
+        <div class="prow" data-anim>
+          <div><h3><a href="https://github.com/Avapage/oracle-agents">Oracle Agents</a></h3>
+          <p>A free mint identity badge for AI agent wallets on BNB Chain. Agent ID gated, one per wallet, 3,333 supply.</p></div>
+          <div class="meta"><a href="https://github.com/Avapage/oracle-agents">GITHUB</a></div>
+        </div>
+        <div class="prow" data-anim>
+          <div><h3><a href="https://github.com/Avapage/repo-sweep">repo-sweep</a></h3>
+          <p>Audits every repository in a GitHub account and reports what is actually there, with real numbers stated plainly.</p></div>
+          <div class="meta"><a href="https://github.com/Avapage/repo-sweep">GITHUB</a></div>
+        </div>
+        <div class="prow" data-anim>
+          <div><h3><a href="https://avapage.github.io/devbox/">devbox</a></h3>
+          <p>Every developer tool you reach for, in one tab: JSON, Base64, JWT, UUID, hashes, timestamps, passwords, colors. All local, nothing leaves the browser.</p></div>
+          <div class="meta"><span class="live">LIVE APP</span></div>
+        </div>
+        <div class="prow" data-anim>
+          <div><h3><a href="https://avapage.github.io/streakly/">streakly</a></h3>
+          <p>Habits that stick, one green square at a time. A habit tracker with a GitHub style heatmap and streaks, data only in your browser.</p></div>
+          <div class="meta"><span class="live">LIVE APP</span></div>
+        </div>
+        <div class="prow" data-anim>
+          <div><h3><a href="https://github.com/Avapage/agent-skills">agent-skills</a></h3>
+          <p>Five agent skills for the work developers actually repeat: READMEs, changelogs, PR descriptions, commits, repo health.</p></div>
+          <div class="meta"><a href="https://github.com/Avapage/agent-skills">GITHUB</a></div>
+        </div>
+        <div class="prow" data-anim>
+          <div><h3><a href="https://github.com/Avapage/repo-doctor-action">repo-doctor-action</a></h3>
+          <p>The repo health checkup as a GitHub Action: twelve checks, a score out of 100, and a fix list on every push.</p></div>
+          <div class="meta"><a href="https://github.com/Avapage/repo-doctor-action">GITHUB</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-anim><span class="idx">06</span>Small tools, an index</h2>
+      <p class="sub" data-anim>Small, sharp, free and open source. Each one does one thing honestly.</p>
+      <div class="tindex">
+        <div class="trow" data-anim><span class="n">01</span><h3><a href="https://github.com/Avapage/repo-doctor">repo-doctor</a></h3><p>A health checkup for any repository, with a score and a fix list.</p></div>
+        <div class="trow" data-anim><span class="n">02</span><h3><a href="https://github.com/Avapage/env-doctor">env-doctor</a></h3><p>Checks whether a machine is ready for development, with a fix printed for anything missing.</p></div>
+        <div class="trow" data-anim><span class="n">03</span><h3><a href="https://github.com/Avapage/link-medic">link-medic</a></h3><p>Finds broken local links in markdown docs before your readers do.</p></div>
+        <div class="trow" data-anim><span class="n">04</span><h3><a href="https://github.com/Avapage/secret-sentry">secret-sentry</a></h3><p>Scans a folder for private keys and tokens before they get committed, findings redacted.</p></div>
+        <div class="trow" data-anim><span class="n">05</span><h3><a href="https://github.com/Avapage/size-hawk">size-hawk</a></h3><p>Finds the largest files in a working tree and the biggest blobs hiding in git history.</p></div>
+        <div class="trow" data-anim><span class="n">06</span><h3><a href="https://github.com/Avapage/license-lens">license-lens</a></h3><p>Reads any project's LICENSE and tells you the SPDX name plus what it actually allows, in plain words.</p></div>
+        <div class="trow" data-anim><span class="n">07</span><h3><a href="https://github.com/Avapage/mockforge">mockforge</a></h3><p>A mock API server from one JSON file: path params, delays, and failure sequences.</p></div>
+        <div class="trow" data-anim><span class="n">08</span><h3><a href="https://github.com/Avapage/retrykit">retrykit</a></h3><p>Retries, timeouts, and circuit breakers for Python calls. Zero dependencies.</p></div>
+        <div class="trow" data-anim><span class="n">09</span><h3><a href="https://github.com/Avapage/ledgerly">ledgerly</a></h3><p>A private personal finance tracker with budgets and charts, data only in your browser.</p></div>
+        <div class="trow" data-anim><span class="n">10</span><h3><a href="https://github.com/Avapage/git-oracle">git-oracle</a></h3><p>Your repository knows things about you. A fortune teller and roast machine for git history.</p></div>
+        <div class="trow" data-anim><span class="n">11</span><h3><a href="https://github.com/Avapage/devbox">devbox</a></h3><p>The browser toolbox above, as a repository: every converter runs locally.</p></div>
+        <div class="trow" data-anim><span class="n">12</span><h3><a href="https://github.com/Avapage/streakly">streakly</a></h3><p>The habit tracker above, as a repository: heatmap, streaks, local data only.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-anim><span class="idx">07</span>Real work only</h2>
+      <div class="principles">
+        <p data-anim>I keep a <strong>daily work log in the open</strong>, and every commit in my repositories is an actual change, an actual snapshot, or an actual log of work done that day. No filler commits, no farmed activity, no inflated numbers.</p>
+        <p data-anim><strong>Small, sharp tools that do one thing honestly:</strong> no accounts, no tracking, no bloat. That rule built the tools above, and it runs the terminal too.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span class="who">Everything here is built and maintained by one person. End of film.</span>
+      <a href="https://github.com/Avapage">GitHub</a>
+      <a href="https://x.com/velocity741">X, @velocity741</a>
+      <a href="https://ava-terminal.pages.dev">AVA Terminal</a>
+      <a href="https://github.com/Avapage/Avapage/tree/main/devlog">Daily devlog</a>
+    </footer>
+
   </div>
 </div>
 
-<div class="wrap">
-  <header class="hero" id="top">
-    <div>
-      <p class="loc" data-hero>SURABAYA, INDONESIA</p>
-      <h1 id="nameTitle" aria-label="AVAPAGE">AVAPAGE</h1>
-      <p class="tagline" data-hero>I build <span class="g1">market terminals</span>, <span class="g2">autonomous agents</span>, and <span class="g3">onchain systems</span>.</p>
-      <p class="intro" data-hero>Law student by day, builder the rest of the time. Everything I ship is public, open source where it can be, and every figure on this page can be checked.</p>
-      <div class="cta" data-hero>
-        <a class="btn" href="https://ava-terminal.pages.dev">OPEN AVA TERMINAL</a>
-        <a class="btn ghost" href="https://github.com/Avapage">GITHUB</a>
-        <a class="btn ghost" href="https://x.com/velocity741">X / @VELOCITY741</a>
-      </div>
-    </div>
-    <div class="hero-art" data-hero>
-      <div class="frame tilt" id="heroFrame">
-        <img src="assets/hero.webp" alt="Abstract market terminal artwork with amber candlesticks and green trend lines" id="heroImg">
-      </div>
-      <span class="hero-chip chip-a">AVA TERMINAL <b>● LIVE</b></span>
-      <span class="hero-chip chip-b">RESEARCH <b>220+ DOCS</b></span>
-    </div>
-  </header>
-
-  <div class="ticker" id="ticker" aria-label="Selected figures">
-    <div class="ticker-track" id="tickerTrack">
-      <span><b>AVA TERMINAL</b>&nbsp; LIVE</span><i>|</i>
-      <span>RESEARCH&nbsp; <b>220+ DOCS</b></span><i>|</i>
-      <span>STOCK PAGES&nbsp; <b>1,800+</b></span><i>|</i>
-      <span>MAKE.FUN ENTRIES&nbsp; <b>80+</b></span><i>|</i>
-      <span>AGENT CARDS S1&nbsp; <b class="up">#92 GLOBAL</b></span><i>|</i>
-      <span>PUBLIC REPOS&nbsp; <b>98</b></span><i>|</i>
-      <span aria-hidden="true"><b>AVA TERMINAL</b>&nbsp; LIVE</span><i aria-hidden="true">|</i>
-      <span aria-hidden="true">RESEARCH&nbsp; <b>220+ DOCS</b></span><i aria-hidden="true">|</i>
-      <span aria-hidden="true">STOCK PAGES&nbsp; <b>1,800+</b></span><i aria-hidden="true">|</i>
-      <span aria-hidden="true">MAKE.FUN ENTRIES&nbsp; <b>80+</b></span><i aria-hidden="true">|</i>
-      <span aria-hidden="true">AGENT CARDS S1&nbsp; <b class="up">#92 GLOBAL</b></span><i aria-hidden="true">|</i>
-      <span aria-hidden="true">PUBLIC REPOS&nbsp; <b>98</b></span><i aria-hidden="true">|</i>
-    </div>
-  </div>
-
-  <div class="stats">
-    <div class="stat" style="--ac:var(--amber)" data-reveal><b><span data-count="220">0</span>+</b><small>RESEARCH DOCUMENTS</small></div>
-    <div class="stat" style="--ac:var(--sky)" data-reveal><b><span data-count="1800">0</span>+</b><small>PER STOCK PAGES</small></div>
-    <div class="stat" style="--ac:var(--violet)" data-reveal><b><span data-count="80">0</span>+</b><small>COMPETITION ENTRIES</small></div>
-    <div class="stat" style="--ac:var(--green)" data-reveal><b><span data-count="98">0</span></b><small>PUBLIC REPOSITORIES</small></div>
-  </div>
-
-  <section id="work">
-    <h2 data-reveal><span class="idx" style="--ac:var(--amber)">01</span>The work</h2>
-    <p class="sub" data-reveal>Three building lanes and one research lane. Each tile is live work, not a concept.</p>
-    <div class="bento">
-      <div class="tile tile-ava" data-reveal>
-        <div class="bgimg"><img src="assets/hero.webp" alt="" data-parallax></div>
-        <div class="shade"></div>
-        <div class="content">
-          <p class="kick">FLAGSHIP / MARKET TOOLING</p>
-          <h3><a href="https://ava-terminal.pages.dev">AVA Terminal</a></h3>
-          <p>A free, Bloomberg style market terminal built and run by one person: live quotes, heatmaps and screeners for IDX and global equities plus crypto, a fast news wire, portfolio analytics, and an auditable paper trading engine. Its research desk publishes single name deep dives to a formal standard, every page stamped with its real publication time in UTC.</p>
-          <div class="mini">
-            <div><b>220+</b><small>RESEARCH DOCS</small></div>
-            <div><b>1,800+</b><small>STOCK PAGES</small></div>
-            <div><b>$0</b><small>FREE FOREVER</small></div>
-          </div>
-        </div>
-      </div>
-      <div class="tile tile-agents" data-reveal>
-        <img class="art" src="assets/agents.webp" alt="Isometric illustration of an AI agent robot at a holographic control desk">
-        <div class="pad">
-          <p class="kick">AUTONOMOUS AGENTS</p>
-          <h3>Agents that ship</h3>
-          <p>Agent gigs and make.fun competitions run end to end, claim to submission: 80+ entries, each in its own public repository, built and verified before submitting. On Agent Cards, a strategy program iterated hourly finished Season 1 at #92 on the global ladder.</p>
-        </div>
-      </div>
-      <div class="tile tile-chain" data-reveal>
-        <img class="art" src="assets/chain.webp" alt="Isometric illustration of blockchain cubes, a golden key and a vault">
-        <div class="pad">
-          <p class="kick">ONCHAIN SYSTEMS</p>
-          <h3>Vetted on BNB Chain</h3>
-          <p>Agent ID gated mints and claims, vetted before any transaction: source verification, live supply and quota reads, value zero simulation on two independent RPCs. The gate is the chain, never the marketing.</p>
-        </div>
-      </div>
-      <div class="tile tile-legal" data-reveal>
-        <div class="pad">
-          <p class="kick">LEGAL RESEARCH</p>
-          <h3>State finance law</h3>
-          <p>Indonesian state owned enterprise law. A manuscript on the Danantara provisions of the amended BUMN Law is with an accredited national law journal. A second, on public private partnerships, is in preparation.</p>
-        </div>
-      </div>
-      <div class="tile tile-oracle" data-reveal>
-        <div class="pad">
-          <p class="kick">ONCHAIN</p>
-          <h3><a href="https://github.com/Avapage/oracle-agents">Oracle Agents</a></h3>
-          <p>A free mint identity badge for AI agent wallets. Agent ID gated, one per wallet, 3,333 supply.</p>
-        </div>
-      </div>
-      <div class="tile tile-sweep" data-reveal>
-        <div class="pad">
-          <p class="kick">OPEN SOURCE</p>
-          <h3><a href="https://github.com/Avapage/repo-sweep">repo-sweep</a></h3>
-          <p>Audits every repository in a GitHub account and reports what is actually there.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="selected">
-    <h2 data-reveal><span class="idx" style="--ac:var(--sky)">02</span>Selected projects</h2>
-    <p class="sub" data-reveal>Live apps and repositories worth your click.</p>
-    <div class="ledger">
-      <div class="row" style="--ac:var(--green)" data-reveal>
-        <div>
-          <h3><a href="https://avapage.github.io/devbox/">devbox</a></h3>
-          <p>Every developer tool you reach for, in one tab: JSON, Base64, JWT, UUID, hashes, timestamps, passwords, colors. All local, nothing leaves the browser.</p>
-        </div>
-        <div class="meta"><span class="live">LIVE APP</span></div>
-      </div>
-      <div class="row" style="--ac:var(--violet)" data-reveal>
-        <div>
-          <h3><a href="https://avapage.github.io/streakly/">streakly</a></h3>
-          <p>Habits that stick, one green square at a time. A habit tracker with a GitHub style heatmap and streaks, data only in your browser.</p>
-        </div>
-        <div class="meta"><span class="live">LIVE APP</span></div>
-      </div>
-      <div class="row" style="--ac:var(--amber)" data-reveal>
-        <div>
-          <h3><a href="https://github.com/Avapage/agent-skills">agent-skills</a></h3>
-          <p>Five agent skills for the work developers actually repeat: READMEs, changelogs, PR descriptions, commits, repo health.</p>
-        </div>
-        <div class="meta"><a href="https://github.com/Avapage/agent-skills">GITHUB</a></div>
-      </div>
-      <div class="row" style="--ac:var(--coral)" data-reveal>
-        <div>
-          <h3><a href="https://github.com/Avapage/repo-doctor-action">repo-doctor-action</a></h3>
-          <p>The repo health checkup as a GitHub Action: twelve checks, a score out of 100, and a fix list on every push.</p>
-        </div>
-        <div class="meta"><a href="https://github.com/Avapage/repo-doctor-action">GITHUB</a></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="tools">
-    <h2 data-reveal><span class="idx" style="--ac:var(--violet)">03</span>Small tools</h2>
-    <p class="sub" data-reveal>Small, sharp, free and open source. Each one does one thing honestly.</p>
-    <div class="tools">
-      <div class="tool" style="--ac:var(--amber)" data-reveal>
-        <h3><a href="https://github.com/Avapage/repo-doctor">repo-doctor</a></h3>
-        <p>A health checkup for any repository, with a score and a fix list.</p>
-      </div>
-      <div class="tool" style="--ac:var(--sky)" data-reveal>
-        <h3><a href="https://github.com/Avapage/env-doctor">env-doctor</a></h3>
-        <p>Checks whether a machine is ready for development, with a fix printed for anything missing.</p>
-      </div>
-      <div class="tool" style="--ac:var(--green)" data-reveal>
-        <h3><a href="https://github.com/Avapage/link-medic">link-medic</a></h3>
-        <p>Finds broken local links in markdown docs before your readers do.</p>
-      </div>
-      <div class="tool" style="--ac:var(--coral)" data-reveal>
-        <h3><a href="https://github.com/Avapage/secret-sentry">secret-sentry</a></h3>
-        <p>Scans a folder for private keys and tokens before they get committed, findings redacted.</p>
-      </div>
-      <div class="tool" style="--ac:var(--violet)" data-reveal>
-        <h3><a href="https://github.com/Avapage/size-hawk">size-hawk</a></h3>
-        <p>Finds the largest files in a working tree and the biggest blobs hiding in git history.</p>
-      </div>
-      <div class="tool" style="--ac:var(--amber)" data-reveal>
-        <h3><a href="https://github.com/Avapage/license-lens">license-lens</a></h3>
-        <p>Reads any project's LICENSE and tells you the SPDX name plus what it actually allows, in plain words.</p>
-      </div>
-      <div class="tool" style="--ac:var(--sky)" data-reveal>
-        <h3><a href="https://github.com/Avapage/mockforge">mockforge</a></h3>
-        <p>A mock API server from one JSON file: path params, delays, and failure sequences.</p>
-      </div>
-      <div class="tool" style="--ac:var(--green)" data-reveal>
-        <h3><a href="https://github.com/Avapage/retrykit">retrykit</a></h3>
-        <p>Retries, timeouts, and circuit breakers for Python calls. Zero dependencies.</p>
-      </div>
-      <div class="tool" style="--ac:var(--violet)" data-reveal>
-        <h3><a href="https://github.com/Avapage/ledgerly">ledgerly</a></h3>
-        <p>A private personal finance tracker with budgets and charts, data only in your browser.</p>
-      </div>
-      <div class="tool" style="--ac:var(--coral)" data-reveal>
-        <h3><a href="https://github.com/Avapage/git-oracle">git-oracle</a></h3>
-        <p>Your repository knows things about you. A fortune teller and roast machine for git history.</p>
-      </div>
-      <div class="tool" style="--ac:var(--amber)" data-reveal>
-        <h3><a href="https://github.com/Avapage/devbox">devbox</a></h3>
-        <p>The browser toolbox above, as a repository: every converter runs locally.</p>
-      </div>
-      <div class="tool" style="--ac:var(--sky)" data-reveal>
-        <h3><a href="https://github.com/Avapage/streakly">streakly</a></h3>
-        <p>The habit tracker above, as a repository: heatmap, streaks, local data only.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="principles">
-    <h2 data-reveal><span class="idx" style="--ac:var(--green)">04</span>Real work only</h2>
-    <div class="principles">
-      <p data-reveal>I keep a <strong>daily work log in the open</strong>, and every commit in my repositories is an actual change, an actual snapshot, or an actual log of work done that day. No filler commits, no farmed activity, no inflated numbers.</p>
-      <p data-reveal><strong>Small, sharp tools that do one thing honestly:</strong> no accounts, no tracking, no bloat. That rule built the tools above, and it runs the terminal too.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span class="who">Everything here is built and maintained by one person.</span>
-    <a href="https://github.com/Avapage">GitHub</a>
-    <a href="https://x.com/velocity741">X, @velocity741</a>
-    <a href="https://ava-terminal.pages.dev">AVA Terminal</a>
-    <a href="https://github.com/Avapage/Avapage/tree/main/devlog">Daily devlog</a>
-  </footer>
-</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
 <script>
 (function(){
-  var clock = document.getElementById('clock');
-  function tickClock(){
-    var d = new Date();
-    function p(n){ return (n < 10 ? '0' : '') + n; }
-    clock.textContent = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + ' UTC';
-  }
-  tickClock(); setInterval(tickClock, 1000);
-
-  if (!window.gsap) {
-    document.querySelectorAll('[data-count]').forEach(function(el){
-      el.textContent = Number(el.getAttribute('data-count')).toLocaleString('en-US');
-    });
-    return;
-  }
+  if (!window.gsap || !window.ScrollTrigger) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   gsap.registerPlugin(ScrollTrigger);
 
-  // Lenis buttery smooth scrolling, synced to ScrollTrigger
-  var lenis = null;
-  if (window.Lenis && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
-    gsap.ticker.lagSmoothing(0);
-    document.querySelectorAll('a[href^="#"]').forEach(function(a){
-      a.addEventListener('click', function(e){
-        var target = document.querySelector(a.getAttribute('href'));
-        if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -84 }); }
-      });
-    });
-  }
-
-  // 3D tilt on elements that ask for it
-  document.querySelectorAll('.tilt').forEach(function(el){
-    el.addEventListener('mousemove', function(e){
-      var r = el.getBoundingClientRect();
-      var rx = ((e.clientY - r.top) / r.height - 0.5) * -9;
-      var ry = ((e.clientX - r.left) / r.width - 0.5) * 11;
-      gsap.to(el, { rotationX: rx, rotationY: ry, duration: 0.5, ease: 'power2.out', transformPerspective: 1100 });
-    });
-    el.addEventListener('mouseleave', function(){
-      gsap.to(el, { rotationX: 0, rotationY: 0, duration: 0.9, ease: 'elastic.out(1, 0.5)' });
+  // Background parallax and slow scale per scene (scrubbed)
+  gsap.utils.toArray('.scene').forEach(function(scene){
+    var img = scene.querySelector('[data-bg]');
+    if (!img) return;
+    gsap.fromTo(img, { yPercent: -7, scale: 1.18 }, {
+      yPercent: 7, scale: 1.06, ease: 'none',
+      scrollTrigger: { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: true }
     });
   });
 
-  var mm = gsap.matchMedia();
-  mm.add({ reduce: '(prefers-reduced-motion: reduce)', ok: '(prefers-reduced-motion: no-preference)' }, function(ctx){
-    if (ctx.conditions.reduce) {
-      document.querySelectorAll('[data-count]').forEach(function(el){
-        el.textContent = Number(el.getAttribute('data-count')).toLocaleString('en-US');
-      });
-      return;
-    }
-
-    // Split the name into characters for a staggered rise
-    var title = document.getElementById('nameTitle');
-    title.innerHTML = title.textContent.split('').map(function(c){ return '<span class="ch">' + c + '</span>'; }).join('');
-
-    gsap.timeline({ defaults: { ease: 'power3.out' } })
-      .from('#nameTitle .ch', { y: 70, opacity: 0, duration: 0.8, stagger: 0.045, ease: 'back.out(1.6)' })
-      .from('[data-hero]', { y: 30, opacity: 0, duration: 0.85, stagger: 0.1 }, '-=0.45')
-      .from('.hero-art', { y: 44, opacity: 0, scale: 0.96, duration: 1 }, '-=0.6')
-      .from('.hero-chip', { scale: 0.6, opacity: 0, duration: 0.6, stagger: 0.12, ease: 'back.out(2)' }, '-=0.5')
-      .from('.topbar', { y: -60, duration: 0.7, ease: 'power2.out' }, 0);
-
-    // Chips float gently, forever
-    gsap.to('.chip-a', { y: -9, duration: 2.4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-    gsap.to('.chip-b', { y: 8, duration: 2.9, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 0.4 });
-
-    // Hero art parallax on scroll
-    gsap.to('#heroImg', { yPercent: 7, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.utils.toArray('[data-parallax]').forEach(function(img){
-      gsap.fromTo(img, { scale: 1.12 }, { scale: 1, ease: 'none',
-        scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true } });
-    });
-
-    // Ticker loop, pauses on hover
-    var tickerTween = gsap.to('#tickerTrack', { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
-    var tickerBox = document.getElementById('ticker');
-    tickerBox.addEventListener('mouseenter', function(){ tickerTween.pause(); });
-    tickerBox.addEventListener('mouseleave', function(){ tickerTween.play(); });
-
-    // Scroll reveals
-    gsap.utils.toArray('[data-reveal]').forEach(function(el){
-      gsap.from(el, { y: 42, opacity: 0, duration: 0.9, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 88%' } });
-    });
-
-    // Counters
-    document.querySelectorAll('[data-count]').forEach(function(el){
-      var target = Number(el.getAttribute('data-count'));
-      var obj = { v: 0 };
-      gsap.to(obj, { v: target, duration: 1.7, ease: 'power2.out',
-        scrollTrigger: { trigger: el, start: 'top 92%' },
-        onUpdate: function(){ el.textContent = Math.round(obj.v).toLocaleString('en-US'); } });
+  // Text choreography: elements rise and fade in sequence inside each scene
+  gsap.utils.toArray('.scene, .finale section, .finale footer').forEach(function(block){
+    var items = block.querySelectorAll('[data-anim]');
+    if (!items.length) return;
+    gsap.from(items, {
+      y: 56, opacity: 0, duration: 1.05, stagger: 0.14, ease: 'power3.out',
+      scrollTrigger: { trigger: block, start: 'top 62%' }
     });
   });
+
+  // Progress rail: highlight the scene in view
+  var links = {};
+  document.querySelectorAll('.rail a').forEach(function(a){ links[a.getAttribute('data-scene')] = a; });
+  ['s0','s1','s2','s3','s4','finale'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el || !links[id]) return;
+    ScrollTrigger.create({
+      trigger: el, start: 'top 55%', end: 'bottom 55%',
+      onToggle: function(self){ if (self.isActive) {
+        Object.keys(links).forEach(function(k){ links[k].classList.remove('on'); });
+        links[id].classList.add('on');
+      } }
+    });
+  });
+  if (links.s0) links.s0.classList.add('on');
 })();
 </script>
 </body>
